@@ -101,8 +101,8 @@ Defaults are shown. All bindings can be changed in `bindings.json`.
 | `Left Ctrl` | Crouch toggle |
 | Hold `Left Alt` | Chain modifier |
 
-`Shift` is both sprint and the hand-rotation modifier by default. While a hand
-button is held, `Shift` rotates that hand; otherwise it sprints.
+`Shift` is both sprint and the hand-rotation modifier by default. It sprints
+while held, and it rotates a hand while a hand button is also held.
 
 ### Chain modifier
 
@@ -153,7 +153,7 @@ itself.
    holding it.
 3. While still holding grip, hold `2` (right) or `1` (left) to pull it toward
    the hand.
-4. When it touches the hand, the game transfers it to a normal grip. Keep the
+4. When it touches the hand, the game can transfer it to a normal grip. Keep the
    grip key held.
 5. Release `4`/`3` to drop or throw it.
 
@@ -206,8 +206,9 @@ The mod reads `bindings.json` from the first location that exists:
 
 1. The mod folder's `bindings.json`, next to the mod DLL, is an optional
    override. The mod reads it and never writes to it.
-2. The game's persistent data folder contains the default live config at
-   `KeyboardSorcery/bindings.json`. The mod creates it with defaults if missing.
+2. If no mod-folder config exists, the game's persistent data folder is used,
+   with the default live config at `KeyboardSorcery/bindings.json`. The mod
+   creates it with defaults if missing.
 
 The repository includes [bindings.example.json](./KeyboardSorcery/bindings.example.json).
 Copy it to `bindings.json` in the mod folder for a self-contained config.
@@ -326,11 +327,11 @@ The game's own non-VR gamepad mode uses the same grip and head transform path.
   when the virtual grip intersects level geometry.
 - Debug logging is off by default. Enable it in ModOptions to write hand-pose and
   button-state lines.
-- This is a proof of concept, not a complete non-VR conversion of the game.
+- This is not a complete non-VR conversion of the game.
 
 ## Support
 
-This repository has no issue tracker or support channel configured.
+Report problems through [GitHub Issues](https://github.com/DohmBoy64Bit/KeyboardSorcery/issues).
 
 ## License
 
@@ -340,6 +341,4 @@ modify, or redistribute the code.
 Blade & Sorcery and ThunderRoad are the property of WarpFrog. This is an
 unofficial mod and is not affiliated with or endorsed by WarpFrog.
 
-No third-party code or assets are included in the tracked repository. The NoVR
-mod was consulted as prior art during development; its code is not part of this
-project.
+No third-party code is included in the tracked repository.
