@@ -83,7 +83,7 @@ or `None` (`LMB` / `RMB` / `MMB` also work).
   "MoveBackward": "S",
   "MoveLeft": "A",
   "MoveRight": "D",
-  "Jump": "Space",
+  "Jump": "F",
   "Crouch": "LeftCtrl",
   "Sprint": "LeftShift",
   "HandRotateModifier": "LeftShift",
@@ -105,6 +105,11 @@ or `None` (`LMB` / `RMB` / `MMB` also work).
 `LeftPrimary`/`RightPrimary` are the VR X/A buttons; `LeftSecondary`/`RightSecondary`
 are Y/B.
 
+**Do not bind Jump to `Space`.** The game's `Spectator.ManagedUpdate` reads Space
+directly and toggles pause, even outside spectator mode, which makes the camera
+behave as if it went underground. The default Jump is `F`; the mod logs a warning
+if you set it back to Space.
+
 ## Controls (defaults; all bindings are configurable)
 
 | Input | Action |
@@ -123,7 +128,7 @@ are Y/B.
 | `V` | Right B: `UsePower` |
 | `Tab` | Menu button: toggle player menu (mouse becomes cursor) |
 | `F10` | Reload `bindings.json` |
-| `Space` | Jump |
+| `F` | Jump |
 | `Left Ctrl` | Crouch toggle |
 
 ## Known limitations

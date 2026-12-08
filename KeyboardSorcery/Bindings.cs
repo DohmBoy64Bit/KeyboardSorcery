@@ -23,7 +23,7 @@ namespace KeyboardSorcery
         public string MoveLeft = "A";
         public string MoveRight = "D";
 
-        public string Jump = "Space";
+        public string Jump = "F";
         public string Crouch = "LeftCtrl";
         public string Sprint = "LeftShift";
         public string HandRotateModifier = "LeftShift";
@@ -139,7 +139,7 @@ namespace KeyboardSorcery
             MoveLeft = ParseKey(Config.MoveLeft, Key.A);
             MoveRight = ParseKey(Config.MoveRight, Key.D);
 
-            Jump = ParseKey(Config.Jump, Key.Space);
+            Jump = ParseKey(Config.Jump, Key.F);
             Crouch = ParseKey(Config.Crouch, Key.LeftCtrl);
             Sprint = ParseKey(Config.Sprint, Key.LeftShift);
             HandRotateModifier = ParseKey(Config.HandRotateModifier, Key.LeftShift);
@@ -158,6 +158,11 @@ namespace KeyboardSorcery
 
             LeftHandButton = ParseMouse(Config.LeftHandButton, MouseBinding.LeftMouse);
             RightHandButton = ParseMouse(Config.RightHandButton, MouseBinding.RightMouse);
+
+            if (Jump == Key.Space)
+            {
+                Debug.LogWarning("[KeyboardSorcery] Jump is bound to Space, which the game's Spectator component uses to toggle pause. Rebind Jump in bindings.json to avoid the camera/pause conflict.");
+            }
         }
 
         public static bool IsPressed(Key key)

@@ -3,7 +3,7 @@
   "MoveBackward": "S",
   "MoveLeft": "A",
   "MoveRight": "D",
-  "Jump": "Space",
+  "Jump": "F",
   "Crouch": "LeftCtrl",
   "Sprint": "LeftShift",
   "HandRotateModifier": "LeftShift",
