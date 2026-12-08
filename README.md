@@ -1,12 +1,12 @@
+<p align="center">
+  <img src="docs/images/banner.png" alt="KeyboardSorcery banner with a keyboard, mouse, and a red arcane sigil" width="900">
+</p>
+
 # KeyboardSorcery
 
 KeyboardSorcery is a ThunderScript mod for Blade & Sorcery that maps the game's
-virtual head and hands to a keyboard and mouse. It is intended for playing or
-testing the game without a VR headset.
-
-**Status:** early proof of concept, verified against Blade & Sorcery 1.4.1.42042
-on 2026-12-08. There is no packaged release or license yet, and no support
-channel is configured.
+virtual head and hands to a keyboard and mouse. It is intended to help mod
+developers test their work without putting on a VR headset.
 
 ## Compatibility
 
@@ -265,15 +265,6 @@ Both options are in the in-game mods menu under **KeyboardSorcery**.
 | --- | --- | --- |
 | Turn Speed | 90°/s | Q/E turn speed; range 30-360°/s |
 | Debug Logging | Off | Writes `[KeyboardSorcery]` info lines to `Player.log`; warnings and errors always log |
-
-### Game key conflicts
-
-The game handles two keys directly, so the mod avoids them by default:
-
-- The game's Spectator component reads `Space` directly and toggles pause, even outside spectator mode. Jump defaults to `F`.
-- `F5` opens the game's debug panel. Binding reload defaults to `F10`.
-
-`Tab` opens the player menu and releases the cursor. `H` toggles cursor lock.
 
 ## Troubleshooting
 
