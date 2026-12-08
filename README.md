@@ -145,6 +145,33 @@ bindings themselves remain in `bindings.json`.
 | `F` | Jump |
 | `Left Ctrl` | Crouch toggle |
 
+## Examples (default controls)
+
+### Cast a spell
+
+1. Hold `Z` (left hand) or `C` (right hand) to open that hand’s spell wheel.
+2. Keep it held and move the matching hand with `LMB` (left) or `RMB` (right)
+   plus mouse movement.
+3. Release `Z`/`C` to load the highlighted spell into that hand.
+4. Aim the hand: hold its mouse button and move the mouse; `Shift` + mouse
+   rotates the hand, the wheel changes depth, and `Q`/`E` turn.
+5. Hold `1` (left) or `2` (right) trigger to charge. **Release to cast.**
+   Channeled spells such as lightning stay active while the trigger is held.
+
+### Telekinesis — pull and push
+
+1. Aim the hand at the object with `LMB`/`RMB` + mouse.
+2. Press `3` (left) or `4` (right) grip to catch it with telekinesis.
+3. While it is caught:
+   - Hold `1`/`2` trigger to **pull** it toward the hand.
+   - Hold `Z`/`C` primary to **push/repel** it away. While a telekinesis
+     object is caught, this button does not open the spell wheel.
+   - Move the hand to move the object; `Q`/`E` turn.
+4. Release `3`/`4` to release or throw it.
+
+If grip grabs the object physically instead of catching it with telekinesis,
+move the hand closer or make sure the object is the one being aimed at.
+
 ## Known limitations
 
 - Left-hand pose and button state are not logged yet; only the right grip is.
