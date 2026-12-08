@@ -7,3 +7,6 @@ obj/
 *.pdb
 
 References/
+
+# Local Nexus Mods description export
+nexus-description.bbcode
