@@ -188,8 +188,10 @@ namespace KeyboardSorcery
                 hand.ringCurl = grip;
                 hand.littleCurl = grip;
 
-                PlayerControl.local.Grip(side, grip);
                 PlayerControl.local.Use(side, trigger);
+                PlayerControl.local.Grip(side, grip);
+                PlayerControl.local.Cast(side, trigger);
+                PlayerControl.local.TelekinesisPull(side, trigger);
             }
 
             frames++;
