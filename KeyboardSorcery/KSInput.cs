@@ -91,10 +91,19 @@ namespace KeyboardSorcery
             {
                 Player.local.locomotion.Jump(false);
             }
-            if (kb.cKey.wasPressedThisFrame)
+            if (kb.leftCtrlKey.wasPressedThisFrame)
             {
                 Player.local.crouching = !Player.local.crouching;
             }
+
+            // VR face buttons.
+            // X (left primary) -> Z, A (right primary) -> C:
+            // spell selection + alternate use + telekinesis repel, held.
+            // Y (left secondary) -> X, B (right secondary) -> V: UsePower.
+            HandlePrimary(Side.Left, kb.zKey.wasPressedThisFrame, kb.zKey.wasReleasedThisFrame);
+            HandlePrimary(Side.Right, kb.cKey.wasPressedThisFrame, kb.cKey.wasReleasedThisFrame);
+            HandleSecondary(kb.xKey.wasPressedThisFrame, kb.xKey.wasReleasedThisFrame);
+            HandleSecondary(kb.vKey.wasPressedThisFrame, kb.vKey.wasReleasedThisFrame);
 
             for (int i = 0; i < 2; i++)
             {
@@ -156,6 +165,34 @@ namespace KeyboardSorcery
                     + " head=" + head.position
                     + " rightGrip=" + gripPos
                     + " input=" + (PlayerControl.input != null ? PlayerControl.input.GetType().Name : "null"));
+            }
+        }
+
+        private static void HandlePrimary(Side side, bool pressed, bool released)
+        {
+            if (pressed)
+            {
+                PlayerControl.local.SpellSelection(side, true);
+                PlayerControl.local.AlternateUse(side, 1f);
+                PlayerControl.local.TelekinesisRepel(side, 1f);
+            }
+            if (released)
+            {
+                PlayerControl.local.SpellSelection(side, false);
+                PlayerControl.local.AlternateUse(side, 0f);
+                PlayerControl.local.TelekinesisRepel(side, 0f);
+            }
+        }
+
+        private static void HandleSecondary(bool pressed, bool released)
+        {
+            if (pressed)
+            {
+                PlayerControl.local.UsePower(true);
+            }
+            if (released)
+            {
+                PlayerControl.local.UsePower(false);
             }
         }
 

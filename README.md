@@ -61,8 +61,12 @@ The manifest `GameVersion` must equal the game's `minModVersion` (currently
 | Wheel while holding a mouse button | Hand depth |
 | `1` / `2` | Left / right trigger |
 | `3` / `4` | Left / right grip |
+| `Z` | Left X: spell selection + alternate use + telekinesis repel (hold) |
+| `C` | Right A: spell selection + alternate use + telekinesis repel (hold) |
+| `X` | Left Y: `UsePower` |
+| `V` | Right B: `UsePower` |
 | `Space` | Jump |
-| `C` | Crouch toggle |
+| `Left Ctrl` | Crouch toggle |
 
 ## Known limitations
 
