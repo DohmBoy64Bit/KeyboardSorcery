@@ -7,7 +7,7 @@ using UnityEngine.InputSystem.Controls;
 
 namespace KeyboardSorcery
 {
-    public enum MouseBinding
+    internal enum MouseBinding
     {
         None,
         LeftMouse,
@@ -16,7 +16,7 @@ namespace KeyboardSorcery
     }
 
     [Serializable]
-    public class BindingConfig
+    internal class BindingConfig
     {
         public string MoveForward = "W";
         public string MoveBackward = "S";
@@ -50,11 +50,12 @@ namespace KeyboardSorcery
     }
 
     /// <summary>
-    /// Loads bindings.json from the game's persistent data folder, validates
-    /// each value, and caches resolved Key/MouseBinding values for the input loop.
+    /// Loads bindings.json from the mod folder when present, otherwise from the
+    /// game's persistent data folder. Invalid values fall back to defaults.
     /// </summary>
-    public static class Bindings
+    internal static class Bindings
     {
+        private static readonly BindingConfig Defaults = new BindingConfig();
         private static string modFolderRoot;
 
         public static BindingConfig Config { get; private set; } = new BindingConfig();
@@ -144,35 +145,35 @@ namespace KeyboardSorcery
 
         private static void Apply()
         {
-            MoveForward = ParseKey(Config.MoveForward, Key.W);
-            MoveBackward = ParseKey(Config.MoveBackward, Key.S);
-            MoveLeft = ParseKey(Config.MoveLeft, Key.A);
-            MoveRight = ParseKey(Config.MoveRight, Key.D);
-            TurnLeft = ParseKey(Config.TurnLeft, Key.Q);
-            TurnRight = ParseKey(Config.TurnRight, Key.E);
+            MoveForward = ParseKey(Config.MoveForward, DefaultKey(Defaults.MoveForward));
+            MoveBackward = ParseKey(Config.MoveBackward, DefaultKey(Defaults.MoveBackward));
+            MoveLeft = ParseKey(Config.MoveLeft, DefaultKey(Defaults.MoveLeft));
+            MoveRight = ParseKey(Config.MoveRight, DefaultKey(Defaults.MoveRight));
+            TurnLeft = ParseKey(Config.TurnLeft, DefaultKey(Defaults.TurnLeft));
+            TurnRight = ParseKey(Config.TurnRight, DefaultKey(Defaults.TurnRight));
 
-            Jump = ParseKey(Config.Jump, Key.F);
-            Kick = ParseKey(Config.Kick, Key.G);
-            Crouch = ParseKey(Config.Crouch, Key.LeftCtrl);
-            Sprint = ParseKey(Config.Sprint, Key.LeftShift);
-            HandRotateModifier = ParseKey(Config.HandRotateModifier, Key.LeftShift);
-            Menu = ParseKey(Config.Menu, Key.Tab);
-            Reload = ParseKey(Config.ReloadBindings, Key.F10);
-            ToggleCursor = ParseKey(Config.ToggleCursor, Key.H);
-            ChainModifier = ParseKey(Config.ChainModifier, Key.LeftAlt);
+            Jump = ParseKey(Config.Jump, DefaultKey(Defaults.Jump));
+            Kick = ParseKey(Config.Kick, DefaultKey(Defaults.Kick));
+            Crouch = ParseKey(Config.Crouch, DefaultKey(Defaults.Crouch));
+            Sprint = ParseKey(Config.Sprint, DefaultKey(Defaults.Sprint));
+            HandRotateModifier = ParseKey(Config.HandRotateModifier, DefaultKey(Defaults.HandRotateModifier));
+            Menu = ParseKey(Config.Menu, DefaultKey(Defaults.Menu));
+            Reload = ParseKey(Config.ReloadBindings, DefaultKey(Defaults.ReloadBindings));
+            ToggleCursor = ParseKey(Config.ToggleCursor, DefaultKey(Defaults.ToggleCursor));
+            ChainModifier = ParseKey(Config.ChainModifier, DefaultKey(Defaults.ChainModifier));
 
-            LeftTrigger = ParseKey(Config.LeftTrigger, Key.Digit1);
-            RightTrigger = ParseKey(Config.RightTrigger, Key.Digit2);
-            LeftGrip = ParseKey(Config.LeftGrip, Key.Digit3);
-            RightGrip = ParseKey(Config.RightGrip, Key.Digit4);
+            LeftTrigger = ParseKey(Config.LeftTrigger, DefaultKey(Defaults.LeftTrigger));
+            RightTrigger = ParseKey(Config.RightTrigger, DefaultKey(Defaults.RightTrigger));
+            LeftGrip = ParseKey(Config.LeftGrip, DefaultKey(Defaults.LeftGrip));
+            RightGrip = ParseKey(Config.RightGrip, DefaultKey(Defaults.RightGrip));
 
-            LeftPrimary = ParseKey(Config.LeftPrimary, Key.Z);
-            RightPrimary = ParseKey(Config.RightPrimary, Key.C);
-            LeftSecondary = ParseKey(Config.LeftSecondary, Key.X);
-            RightSecondary = ParseKey(Config.RightSecondary, Key.V);
+            LeftPrimary = ParseKey(Config.LeftPrimary, DefaultKey(Defaults.LeftPrimary));
+            RightPrimary = ParseKey(Config.RightPrimary, DefaultKey(Defaults.RightPrimary));
+            LeftSecondary = ParseKey(Config.LeftSecondary, DefaultKey(Defaults.LeftSecondary));
+            RightSecondary = ParseKey(Config.RightSecondary, DefaultKey(Defaults.RightSecondary));
 
-            LeftHandButton = ParseMouse(Config.LeftHandButton, MouseBinding.LeftMouse);
-            RightHandButton = ParseMouse(Config.RightHandButton, MouseBinding.RightMouse);
+            LeftHandButton = ParseMouse(Config.LeftHandButton, DefaultMouse(Defaults.LeftHandButton));
+            RightHandButton = ParseMouse(Config.RightHandButton, DefaultMouse(Defaults.RightHandButton));
 
             if (Jump == Key.Space)
             {
@@ -271,6 +272,23 @@ namespace KeyboardSorcery
                     KSLog.Warn("[KeyboardSorcery] Unknown mouse binding '" + raw + "'; using " + fallback);
                     return fallback;
             }
+        }
+
+        private static Key DefaultKey(string value)
+        {
+            string name = NormalizeKeyName(value);
+            if (!string.IsNullOrEmpty(name) && Enum.TryParse(name, true, out Key parsed))
+            {
+                return parsed;
+            }
+
+            KSLog.Warn("[KeyboardSorcery] Invalid default key: " + value);
+            return Key.None;
+        }
+
+        private static MouseBinding DefaultMouse(string value)
+        {
+            return ParseMouse(value, MouseBinding.None);
         }
 
         private static string NormalizeKeyName(string raw)

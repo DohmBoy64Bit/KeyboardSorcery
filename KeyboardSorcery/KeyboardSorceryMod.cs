@@ -1,5 +1,4 @@
 using ThunderRoad;
-using UnityEngine;
 
 namespace KeyboardSorcery
 {
@@ -53,14 +52,13 @@ namespace KeyboardSorcery
                 input = new KSInput();
             }
 
+            input.HideCursor();
+
             PlayerControl.input = input;
             PlayerControl.loader = PlayerControl.Loader.None;
             PlayerControl.controller = PlayerControl.Controller.Keyboard;
             PlayerControl.vrEnabled = false;
             PlayerControl.userPresence = false;
-
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
 
             attached = true;
             KSLog.Info("[KeyboardSorcery] Input installed: loader=" + PlayerControl.loader
@@ -87,8 +85,7 @@ namespace KeyboardSorcery
 
         public override void ScriptUnload()
         {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+            input?.RestoreCursor();
             EventManager.OnPlayerPrefabSpawned -= OnPlayerPrefabSpawned;
             EventManager.onCreatureSpawn -= OnCreatureSpawned;
         }

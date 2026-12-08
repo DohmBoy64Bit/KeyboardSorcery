@@ -6,15 +6,24 @@ namespace KeyboardSorcery
 {
     /// <summary>
     /// Minimal keyboard/mouse input for Blade & Sorcery's non-VR path.
-    /// All bindings come from KeyboardSorcery/bindings.json; F5 reloads it.
+    /// All bindings come from KeyboardSorcery/bindings.json; F10 reloads it.
     /// </summary>
-    public class KSInput : InputGamepad
+    internal class KSInput : InputGamepad
     {
         private const float HandMoveSensitivity = 0.0012f;
         private const float HeadLookSensitivity = 0.12f;
         private const float HandRotateSensitivity = 0.2f;
         private const float DepthSensitivity = 0.0015f;
         private const float MaxHandDistance = 0.95f;
+        private const float PitchLimit = 80f;
+        private const float ScrollDeadZone = 0.01f;
+        private const float MinHandDepth = -0.35f;
+        private const float MaxHandDepth = 0.45f;
+        private const float PinchThreshold = 0.1f;
+        private const float BaseHandSideOffset = 0.22f;
+        private const float BaseHandHeightOffset = -0.18f;
+        private const float BaseHandForwardOffset = 0.5f;
+        private const int LogIntervalFrames = 120;
 
         private readonly Vector2[] handOffset = new Vector2[2];
         private readonly float[] handDepth = new float[2];
@@ -24,7 +33,7 @@ namespace KeyboardSorcery
         private readonly bool[] hasLast = new bool[2];
 
         private int frames;
-        private int lastLogFrame = -999;
+        private int lastLogFrame = -LogIntervalFrames;
         private bool hideCursor = true;
 
         public KSInput()
@@ -106,28 +115,53 @@ namespace KeyboardSorcery
                 if (Bindings.IsPressed(Bindings.HandRotateModifier))
                 {
                     handYaw[i] += mouseDelta.x * HandRotateSensitivity;
-                    handPitch[i] = Mathf.Clamp(handPitch[i] - mouseDelta.y * HandRotateSensitivity, -80f, 80f);
+                    handPitch[i] = Mathf.Clamp(handPitch[i] - mouseDelta.y * HandRotateSensitivity, -PitchLimit, PitchLimit);
                 }
 
                 float scroll = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scroll) > 0.01f)
+                if (Mathf.Abs(scroll) > ScrollDeadZone)
                 {
-                    handDepth[i] = Mathf.Clamp(handDepth[i] + scroll * DepthSensitivity, -0.35f, 0.45f);
+                    handDepth[i] = Mathf.Clamp(handDepth[i] + scroll * DepthSensitivity, MinHandDepth, MaxHandDepth);
                 }
             }
             else
             {
                 float pitch = NormalizeAngle(head.eulerAngles.x);
-                pitch = Mathf.Clamp(pitch - mouseDelta.y * HeadLookSensitivity, -80f, 80f);
+                pitch = Mathf.Clamp(pitch - mouseDelta.y * HeadLookSensitivity, -PitchLimit, PitchLimit);
                 head.eulerAngles = new Vector3(pitch, head.eulerAngles.y, 0f);
             }
 
+            UpdateMovement();
+
+            UpdateActions();
+
+            UpdateHands(head);
+
+            frames++;
+            if (KeyboardSorceryOptions.DebugLogging && frames - lastLogFrame >= LogIntervalFrames)
+            {
+                lastLogFrame = frames;
+                KSLog.Info("[KeyboardSorcery] alive frame=" + frames
+                    + " head=" + head.position
+                    + " L=" + GripPosition(Side.Left)
+                    + " R=" + GripPosition(Side.Right)
+                    + " Lbtn=" + ButtonState(Side.Left)
+                    + " Rbtn=" + ButtonState(Side.Right)
+                    + " input=" + (PlayerControl.input != null ? PlayerControl.input.GetType().Name : "null"));
+            }
+        }
+
+        private void UpdateMovement()
+        {
             Vector2 move = new Vector2(
                 (Bindings.IsPressed(Bindings.MoveRight) ? 1f : 0f) - (Bindings.IsPressed(Bindings.MoveLeft) ? 1f : 0f),
                 (Bindings.IsPressed(Bindings.MoveForward) ? 1f : 0f) - (Bindings.IsPressed(Bindings.MoveBackward) ? 1f : 0f));
             sprinting = Bindings.IsPressed(Bindings.Sprint);
             Move(move);
+        }
 
+        private void UpdateActions()
+        {
             if (Bindings.WasPressed(Bindings.Jump))
             {
                 PlayerControl.local.Jump(true);
@@ -149,14 +183,17 @@ namespace KeyboardSorcery
                 PlayerControl.local.Kick(false);
             }
 
-            // VR face buttons, mapped from bindings.json.
-            // Primary (X/A): spell selection + alternate use + telekinesis repel, held.
-            // Secondary (Y/B): UsePower.
+            // Without the chain modifier, primary opens spell selection/alternate
+            // use/telekinesis repel and secondary uses power. The handlers remap
+            // both when ChainModifier is held.
             HandlePrimary(Side.Left, Bindings.WasPressed(Bindings.LeftPrimary), Bindings.WasReleased(Bindings.LeftPrimary));
             HandlePrimary(Side.Right, Bindings.WasPressed(Bindings.RightPrimary), Bindings.WasReleased(Bindings.RightPrimary));
             HandleSecondary(Bindings.WasPressed(Bindings.LeftSecondary), Bindings.WasReleased(Bindings.LeftSecondary));
             HandleSecondary(Bindings.WasPressed(Bindings.RightSecondary), Bindings.WasReleased(Bindings.RightSecondary));
+        }
 
+        private void UpdateHands(Transform head)
+        {
             for (int i = 0; i < 2; i++)
             {
                 Side side = (Side)i;
@@ -168,9 +205,9 @@ namespace KeyboardSorcery
 
                 float sign = side == Side.Right ? 1f : -1f;
                 Vector3 target = head.position
-                    + head.right * (sign * 0.22f + handOffset[i].x)
-                    + head.up * (-0.18f + handOffset[i].y)
-                    + head.forward * (0.5f + handDepth[i]);
+                    + head.right * (sign * BaseHandSideOffset + handOffset[i].x)
+                    + head.up * (BaseHandHeightOffset + handOffset[i].y)
+                    + head.forward * (BaseHandForwardOffset + handDepth[i]);
 
                 Vector3 fromHead = target - head.position;
                 if (fromHead.magnitude > MaxHandDistance)
@@ -206,7 +243,7 @@ namespace KeyboardSorcery
                 PlayerControl.local.Cast(side, trigger);
                 PlayerControl.local.TelekinesisPull(side, trigger);
 
-                if (trigger > 0.1f)
+                if (trigger > PinchThreshold)
                 {
                     PlayerControl.local.GrabPinch(side);
                 }
@@ -214,19 +251,6 @@ namespace KeyboardSorcery
                 {
                     PlayerControl.local.UngrabPinch(side);
                 }
-            }
-
-            frames++;
-            if (KeyboardSorceryOptions.DebugLogging && frames - lastLogFrame >= 120)
-            {
-                lastLogFrame = frames;
-                KSLog.Info("[KeyboardSorcery] alive frame=" + frames
-                    + " head=" + head.position
-                    + " L=" + GripPosition(Side.Left)
-                    + " R=" + GripPosition(Side.Right)
-                    + " Lbtn=" + ButtonState(Side.Left)
-                    + " Rbtn=" + ButtonState(Side.Right)
-                    + " input=" + (PlayerControl.input != null ? PlayerControl.input.GetType().Name : "null"));
             }
         }
 
@@ -255,15 +279,34 @@ namespace KeyboardSorcery
         private void ApplyCursor(bool menuOpen)
         {
             bool shouldHide = hideCursor && !menuOpen && !TimeManager.isPaused && Application.isFocused;
-            CursorLockMode target = shouldHide ? CursorLockMode.Locked : CursorLockMode.None;
+            SetCursorHidden(shouldHide);
+        }
+
+        private static void SetCursorHidden(bool hidden)
+        {
+            CursorLockMode target = hidden ? CursorLockMode.Locked : CursorLockMode.None;
             if (Cursor.lockState != target)
             {
                 Cursor.lockState = target;
             }
-            if (Cursor.visible == shouldHide)
+
+            bool shouldBeVisible = !hidden;
+            if (Cursor.visible != shouldBeVisible)
             {
-                Cursor.visible = !shouldHide;
+                Cursor.visible = shouldBeVisible;
             }
+        }
+
+        internal void HideCursor()
+        {
+            hideCursor = true;
+            SetCursorHidden(true);
+        }
+
+        internal void RestoreCursor()
+        {
+            hideCursor = false;
+            SetCursorHidden(false);
         }
 
         private static void HandlePrimary(Side side, bool pressed, bool released)

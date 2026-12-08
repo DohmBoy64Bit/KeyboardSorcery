@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace KeyboardSorcery
 {
-    public static class KSLog
+    internal static class KSLog
     {
         public static void Info(string message)
         {
