@@ -130,11 +130,11 @@ namespace KeyboardSorcery
 
             if (Bindings.WasPressed(Bindings.Jump))
             {
-                Player.local.locomotion.Jump(true);
+                PlayerControl.local.Jump(true);
             }
             if (Bindings.WasReleased(Bindings.Jump))
             {
-                Player.local.locomotion.Jump(false);
+                PlayerControl.local.Jump(false);
             }
             if (Bindings.WasPressed(Bindings.Crouch))
             {

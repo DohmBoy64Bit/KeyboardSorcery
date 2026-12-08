@@ -86,7 +86,7 @@ Defaults are shown. All bindings can be changed in `bindings.json`.
 | --- | --- |
 | Hold `LMB` / `RMB` + mouse | Move left / right hand |
 | `Shift` + held mouse button + mouse | Rotate that hand |
-| `1` / `2` | Left / right trigger: use, cast, telekinesis pull |
+| `1` / `2` | Left / right trigger: use, cast, telekinesis pull, pinch |
 | `3` / `4` | Left / right grip: grab, telekinesis catch, release |
 | Hold `Z` / `C` | Left X / right A: spell wheel, alternate use, telekinesis repel |
 | `X` / `V` | Left Y / right B: `UsePower` |
@@ -143,6 +143,39 @@ The primary split follows the game's locomotion-controller side.
 
 If the grip grabs the object physically instead of catching it with telekinesis,
 move the hand closer or check that the intended object is being aimed at.
+
+### Pinch interaction
+
+Some interactables and hand states accept a pinch input separately from the
+normal grip. The trigger sets the same `pinchPressed` state that the VR input
+uses.
+
+1. Aim the matching hand at the object or surface.
+2. Hold `1` (left) or `2` (right) trigger to pinch.
+3. Release the trigger to clear the pinch.
+
+Use `3`/`4` for normal grabbing. Pinch is for objects or states that specifically
+accept a pinch, such as configured latches and some climb handling.
+
+### Kick
+
+1. Move within kicking range of the target.
+2. Hold `G` to kick.
+3. Release `G` to stop the kick.
+
+Kick uses the game's foot kick path, the same action as a VR stick click.
+
+### Chain modifier actions
+
+Hold `Left Alt` while pressing a face button. With the default left locomotion
+side:
+
+- **Screenshot:** hold `Left Alt`, press `Z`.
+- **External-view lock:** hold `Left Alt`, press `C`.
+- **Toggle external view:** hold `Left Alt`, press `X` or `V`.
+
+External-view actions require external view to be enabled in the game options.
+Spell selection, casting, and `UsePower` are suppressed while `Left Alt` is held.
 
 ## Configuration
 
