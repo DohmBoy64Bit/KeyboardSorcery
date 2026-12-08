@@ -1,0 +1,172 @@
+using ThunderRoad;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace KeyboardSorcery
+{
+    /// <summary>
+    /// Minimal keyboard/mouse input for Blade & Sorcery's non-VR path.
+    /// Mouse: look, or hold LMB/RMB to move that hand; Shift rotates it; wheel changes depth.
+    /// WASD: move. Space: jump. C: crouch. 1/2: trigger. 3/4: grip.
+    /// </summary>
+    public class KSInput : InputGamepad
+    {
+        private const float HandMoveSensitivity = 0.0012f;
+        private const float HeadLookSensitivity = 0.12f;
+        private const float HandRotateSensitivity = 0.2f;
+        private const float DepthSensitivity = 0.0015f;
+        private const float MaxHandDistance = 0.95f;
+
+        private readonly Vector2[] handOffset = new Vector2[2];
+        private readonly float[] handDepth = new float[2];
+        private readonly float[] handYaw = new float[2];
+        private readonly float[] handPitch = new float[2];
+        private readonly Vector3[] lastGrip = new Vector3[2];
+        private readonly bool[] hasLast = new bool[2];
+
+        private int frames;
+        private int lastLogFrame = -999;
+
+        public KSInput()
+        {
+            Debug.Log("[KeyboardSorcery] KSInput constructed");
+        }
+
+        public override void Update()
+        {
+            if (!Player.local || !Player.local.creature || Mouse.current == null || UnityEngine.InputSystem.Keyboard.current == null)
+            {
+                return;
+            }
+            if (!enabled)
+            {
+                return;
+            }
+
+            Transform head = Player.local.head.transform;
+            Mouse mouse = Mouse.current;
+            UnityEngine.InputSystem.Keyboard kb = UnityEngine.InputSystem.Keyboard.current;
+            Vector2 mouseDelta = mouse.delta.ReadValue();
+
+            bool controllingRight = mouse.rightButton.isPressed;
+            bool controllingLeft = mouse.leftButton.isPressed;
+
+            if (controllingRight || controllingLeft)
+            {
+                Side controlledSide = controllingRight ? Side.Right : Side.Left;
+                int i = (int)controlledSide;
+                handOffset[i] += mouseDelta * HandMoveSensitivity;
+
+                if (kb.leftShiftKey.isPressed)
+                {
+                    handYaw[i] += mouseDelta.x * HandRotateSensitivity;
+                    handPitch[i] = Mathf.Clamp(handPitch[i] - mouseDelta.y * HandRotateSensitivity, -80f, 80f);
+                }
+
+                float scroll = mouse.scroll.ReadValue().y;
+                if (Mathf.Abs(scroll) > 0.01f)
+                {
+                    handDepth[i] = Mathf.Clamp(handDepth[i] + scroll * DepthSensitivity, -0.35f, 0.45f);
+                }
+            }
+            else
+            {
+                float pitch = NormalizeAngle(head.eulerAngles.x);
+                pitch = Mathf.Clamp(pitch - mouseDelta.y * HeadLookSensitivity, -80f, 80f);
+                head.eulerAngles = new Vector3(pitch, head.eulerAngles.y, 0f);
+                Player.local.locomotion.Turn(mouseDelta.x * HeadLookSensitivity, Locomotion.TurnMode.Smooth);
+            }
+
+            Vector2 move = new Vector2(
+                (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f),
+                (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
+            sprinting = kb.leftShiftKey.isPressed;
+            Move(move);
+
+            if (kb.spaceKey.wasPressedThisFrame)
+            {
+                Player.local.locomotion.Jump(true);
+            }
+            if (kb.spaceKey.wasReleasedThisFrame)
+            {
+                Player.local.locomotion.Jump(false);
+            }
+            if (kb.cKey.wasPressedThisFrame)
+            {
+                Player.local.crouching = !Player.local.crouching;
+            }
+
+            for (int i = 0; i < 2; i++)
+            {
+                Side side = (Side)i;
+                PlayerHand playerHand = Player.local.GetHand(side);
+                if (playerHand == null || playerHand.grip == null)
+                {
+                    continue;
+                }
+
+                float sign = side == Side.Right ? 1f : -1f;
+                Vector3 target = head.position
+                    + head.right * (sign * 0.22f + handOffset[i].x)
+                    + head.up * (-0.18f + handOffset[i].y)
+                    + head.forward * (0.5f + handDepth[i]);
+
+                Vector3 fromHead = target - head.position;
+                if (fromHead.magnitude > MaxHandDistance)
+                {
+                    target = head.position + fromHead.normalized * MaxHandDistance;
+                }
+
+                Quaternion rotation = Quaternion.LookRotation(head.forward, head.up)
+                    * Quaternion.Euler(handPitch[i], handYaw[i], 0f);
+
+                playerHand.grip.transform.SetPositionAndRotation(target, rotation);
+
+                if (hasLast[i] && Time.deltaTime > 0f)
+                {
+                    velocity[i] = (target - lastGrip[i]) / Time.deltaTime;
+                }
+                lastGrip[i] = target;
+                hasLast[i] = true;
+
+                float trigger = (side == Side.Left ? kb.digit1Key.isPressed : kb.digit2Key.isPressed) ? 1f : 0f;
+                float grip = (side == Side.Left ? kb.digit3Key.isPressed : kb.digit4Key.isPressed) ? 1f : 0f;
+
+                PlayerControl.Hand hand = PlayerControl.GetHand(side);
+                hand.thumbCurl = grip;
+                hand.indexCurl = trigger;
+                hand.indexCurlNoTrigger = grip;
+                hand.middleCurl = grip;
+                hand.ringCurl = grip;
+                hand.littleCurl = grip;
+
+                PlayerControl.local.Grip(side, grip);
+                PlayerControl.local.Use(side, trigger);
+            }
+
+            frames++;
+            if (frames - lastLogFrame >= 120)
+            {
+                lastLogFrame = frames;
+                PlayerHand right = Player.local.GetHand(Side.Right);
+                string gripPos = right != null && right.grip != null
+                    ? right.grip.transform.position.ToString()
+                    : "null";
+                Debug.Log("[KeyboardSorcery] alive frame=" + frames
+                    + " head=" + head.position
+                    + " rightGrip=" + gripPos
+                    + " input=" + (PlayerControl.input != null ? PlayerControl.input.GetType().Name : "null"));
+            }
+        }
+
+        private static float NormalizeAngle(float angle)
+        {
+            angle %= 360f;
+            if (angle > 180f)
+            {
+                angle -= 360f;
+            }
+            return angle;
+        }
+    }
+}

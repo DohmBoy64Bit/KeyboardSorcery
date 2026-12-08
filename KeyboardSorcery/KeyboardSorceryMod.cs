@@ -1,0 +1,90 @@
+using ThunderRoad;
+using UnityEngine;
+
+namespace KeyboardSorcery
+{
+    /// <summary>
+    /// Proof-of-concept ThunderScript mod: replaces PlayerControl.input with a
+    /// keyboard/mouse implementation that drives the game's own non-VR hand and
+    /// head pose path.
+    /// </summary>
+    public class KeyboardSorceryMod : ThunderScript
+    {
+        private KSInput input;
+        private bool attached;
+
+        public override void ScriptLoaded(ModManager.ModData modData)
+        {
+            base.ScriptLoaded(modData);
+            EventManager.OnPlayerPrefabSpawned += OnPlayerPrefabSpawned;
+            EventManager.onCreatureSpawn += OnCreatureSpawned;
+            Debug.Log("[KeyboardSorcery] ScriptLoaded");
+        }
+
+        private void OnPlayerPrefabSpawned()
+        {
+            TryAttach();
+        }
+
+        private void OnCreatureSpawned(Creature creature)
+        {
+            if (Player.local != null && creature == Player.local.creature)
+            {
+                TryAttach();
+            }
+        }
+
+        private void TryAttach()
+        {
+            if (attached || Player.local == null)
+            {
+                return;
+            }
+
+            if (Player.local.creature == null)
+            {
+                Debug.Log("[KeyboardSorcery] Player prefab spawned; waiting for local creature");
+                return;
+            }
+
+            if (input == null)
+            {
+                input = new KSInput();
+            }
+
+            PlayerControl.input = input;
+            PlayerControl.loader = PlayerControl.Loader.None;
+            PlayerControl.controller = PlayerControl.Controller.Keyboard;
+            PlayerControl.vrEnabled = false;
+            PlayerControl.userPresence = false;
+
+            attached = true;
+            Debug.Log("[KeyboardSorcery] Input installed: loader=" + PlayerControl.loader
+                + " controller=" + PlayerControl.controller
+                + " vrEnabled=" + PlayerControl.vrEnabled
+                + " userPresence=" + PlayerControl.userPresence);
+        }
+
+        public override void ScriptUpdate()
+        {
+            if (!attached)
+            {
+                return;
+            }
+
+            // LoadXR runs as a coroutine; if it finished after us it can overwrite
+            // the field. Re-assert once the game reports input as loaded.
+            if (PlayerControl.inputLoaded && PlayerControl.input != input)
+            {
+                PlayerControl.input = input;
+                Debug.Log("[KeyboardSorcery] Re-installed input after game overwrote it");
+            }
+        }
+
+        public override void ScriptUnload()
+        {
+            EventManager.OnPlayerPrefabSpawned -= OnPlayerPrefabSpawned;
+            EventManager.onCreatureSpawn -= OnCreatureSpawned;
+        }
+    }
+}
