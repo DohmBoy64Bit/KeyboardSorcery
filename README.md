@@ -20,7 +20,7 @@
 - Blade & Sorcery 1.4.1.42042 installed.
 - Windows, matching the tested build.
 - .NET SDK with .NET Framework 4.7.2 reference assemblies, if building from source.
-- Write access to the game's `BladeAndSorcery_Data/StreamingAssets/Mods` folder.
+- Write access to the game's `StreamingAssets/Mods` folder.
 
 ## Installation
 
@@ -33,18 +33,16 @@ dotnet build .\KeyboardSorcery\KeyboardSorcery.csproj -c Release
 ```
 
 The project references DLLs from the game's `Managed` folder. If the game is
-installed outside the default Steam path, set `GameManaged`:
-
-```powershell
-dotnet build .\KeyboardSorcery\KeyboardSorcery.csproj -c Release -p:GameManaged="D:\Steam\steamapps\common\Blade & Sorcery\BladeAndSorcery_Data\Managed"
-```
+installed outside the default Steam path, set `GameManaged` to the game's
+`Managed` folder when building.
 
 ### Install the mod
 
-Close the game. Copy the build output and manifest into:
+Close the game. Copy the build output and manifest into the game's
+`StreamingAssets/Mods/KeyboardSorcery/` folder:
 
 ```text
-<Game>\BladeAndSorcery_Data\StreamingAssets\Mods\KeyboardSorcery\
+StreamingAssets/Mods/KeyboardSorcery/
   KeyboardSorcery.dll
   manifest.json
   bindings.example.json
@@ -56,8 +54,8 @@ mod-folder config to take precedence.
 
 Start the game with `-vrmode none`.
 
-To confirm the mod loaded, open
-`%USERPROFILE%\AppData\LocalLow\Warpfrog\BladeAndSorcery\Player.log` and look for:
+To confirm the mod loaded, open the game's `Player.log` in its persistent data
+folder and look for:
 
 ```text
 No XR loader could be initialized!
@@ -206,10 +204,10 @@ Spell selection, casting, and `UsePower` are suppressed while `Left Alt` is held
 
 The mod reads `bindings.json` from the first location that exists:
 
-1. `<Game>\BladeAndSorcery_Data\StreamingAssets\Mods\KeyboardSorcery\bindings.json`
-   is an optional mod-folder override. The mod reads it and never writes to it.
-2. `%USERPROFILE%\AppData\LocalLow\Warpfrog\BladeAndSorcery\KeyboardSorcery\bindings.json`
-   is the default live config. The mod creates it with defaults if missing.
+1. The mod folder's `bindings.json`, next to the mod DLL, is an optional
+   override. The mod reads it and never writes to it.
+2. The game's persistent data folder contains the default live config at
+   `KeyboardSorcery/bindings.json`. The mod creates it with defaults if missing.
 
 The repository includes [bindings.example.json](./KeyboardSorcery/bindings.example.json).
 Copy it to `bindings.json` in the mod folder for a self-contained config.
@@ -276,17 +274,17 @@ Both options are in the in-game mods menu under **Keyboard Sorcery**.
 - **Cursor is stuck or invisible:** press `H`. The cursor is shown while the
   player menu or pause screen is open.
 - **Bindings are ignored:** the mod-folder `bindings.json` takes precedence over
-  the AppData file. Check which file exists, then press `F10`.
+  the persistent-data file. Check which file exists, then press `F10`.
 - **Unknown key warnings:** check `Player.log`; the affected binding falls back
   to its default.
 
 ### Uninstall
 
-Delete the `KeyboardSorcery` folder from
-`BladeAndSorcery_Data/StreamingAssets/Mods/`.
+Delete the `KeyboardSorcery` folder from the game's `StreamingAssets/Mods`
+folder.
 
-Optionally delete
-`%USERPROFILE%\AppData\LocalLow\Warpfrog\BladeAndSorcery\KeyboardSorcery\bindings.json`.
+Optionally delete `KeyboardSorcery/bindings.json` from the game's persistent
+data folder.
 
 ## Development
 
