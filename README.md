@@ -90,6 +90,7 @@ Defaults are shown. All bindings can be changed in `bindings.json`.
 | `3` / `4` | Left / right grip: grab, telekinesis catch, release |
 | Hold `Z` / `C` | Left X / right A: spell wheel, alternate use, telekinesis repel |
 | `X` / `V` | Left Y / right B: `UsePower` |
+| `G` | Kick |
 
 ### Interface
 
@@ -100,9 +101,22 @@ Defaults are shown. All bindings can be changed in `bindings.json`.
 | `F10` | Reload `bindings.json` |
 | `F` | Jump |
 | `Left Ctrl` | Crouch toggle |
+| Hold `Left Alt` | Chain modifier |
 
 `Shift` is both sprint and the hand-rotation modifier by default. While a hand
 button is held, `Shift` rotates that hand; otherwise it sprints.
+
+### Chain modifier
+
+Hold `Left Alt` while pressing a face button:
+
+- `Z` or `C` primary: on the locomotion-controller side, take a screenshot; on
+  the other side, toggle external-view lock. With the default left locomotion
+  side, `Z` takes a screenshot and `C` toggles external-view lock.
+- `X` or `V` secondary: toggle external view instead of using the hand power.
+
+Spell selection and `UsePower` are suppressed while the chain modifier is held.
+The primary split follows the game's locomotion-controller side.
 
 ## Examples
 
@@ -158,12 +172,14 @@ The default file:
   "TurnLeft": "Q",
   "TurnRight": "E",
   "Jump": "F",
+  "Kick": "G",
   "Crouch": "LeftCtrl",
   "Sprint": "LeftShift",
   "HandRotateModifier": "LeftShift",
   "Menu": "Tab",
   "ReloadBindings": "F10",
   "ToggleCursor": "H",
+  "ChainModifier": "LeftAlt",
   "LeftTrigger": "Digit1",
   "RightTrigger": "Digit2",
   "LeftGrip": "Digit3",

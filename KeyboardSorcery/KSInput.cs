@@ -38,6 +38,9 @@ namespace KeyboardSorcery
             {
                 return;
             }
+            PlayerControl.chainButtonPressed = false;
+            PlayerControl.chainActionDone = false;
+
             if (!enabled)
             {
                 return;
@@ -78,6 +81,8 @@ namespace KeyboardSorcery
                 Player.local.locomotion.Turn(0f, Locomotion.TurnMode.Smooth);
                 return;
             }
+
+            PlayerControl.chainButtonPressed = Bindings.IsPressed(Bindings.ChainModifier);
 
             bool controllingRight = Bindings.IsMousePressed(Bindings.RightHandButton);
             bool controllingLeft = Bindings.IsMousePressed(Bindings.LeftHandButton);
@@ -134,6 +139,14 @@ namespace KeyboardSorcery
             if (Bindings.WasPressed(Bindings.Crouch))
             {
                 Player.local.crouching = !Player.local.crouching;
+            }
+            if (Bindings.WasPressed(Bindings.Kick))
+            {
+                PlayerControl.local.Kick(true);
+            }
+            if (Bindings.WasReleased(Bindings.Kick))
+            {
+                PlayerControl.local.Kick(false);
             }
 
             // VR face buttons, mapped from bindings.json.
@@ -192,6 +205,15 @@ namespace KeyboardSorcery
                 PlayerControl.local.Grip(side, grip);
                 PlayerControl.local.Cast(side, trigger);
                 PlayerControl.local.TelekinesisPull(side, trigger);
+
+                if (trigger > 0.1f)
+                {
+                    PlayerControl.local.GrabPinch(side);
+                }
+                else
+                {
+                    PlayerControl.local.UngrabPinch(side);
+                }
             }
 
             frames++;
@@ -248,11 +270,24 @@ namespace KeyboardSorcery
         {
             if (pressed)
             {
+                if (PlayerControl.chainButtonPressed)
+                {
+                    if (side == PlayerControl.local.locomotionController)
+                    {
+                        PlayerControl.local.Screenshot();
+                    }
+                    else
+                    {
+                        PlayerControl.local.ToogleExternalViewLock();
+                    }
+                    return;
+                }
+
                 PlayerControl.local.SpellSelection(side, true);
                 PlayerControl.local.AlternateUse(side, 1f);
                 PlayerControl.local.TelekinesisRepel(side, 1f);
             }
-            if (released)
+            if (released && !PlayerControl.chainButtonPressed)
             {
                 PlayerControl.local.SpellSelection(side, false);
                 PlayerControl.local.AlternateUse(side, 0f);
@@ -264,7 +299,14 @@ namespace KeyboardSorcery
         {
             if (pressed)
             {
-                PlayerControl.local.UsePower(true);
+                if (PlayerControl.chainButtonPressed)
+                {
+                    PlayerControl.local.ToogleExternalView();
+                }
+                else
+                {
+                    PlayerControl.local.UsePower(true);
+                }
             }
             if (released)
             {

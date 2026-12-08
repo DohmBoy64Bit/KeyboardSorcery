@@ -26,12 +26,14 @@ namespace KeyboardSorcery
         public string TurnRight = "E";
 
         public string Jump = "F";
+        public string Kick = "G";
         public string Crouch = "LeftCtrl";
         public string Sprint = "LeftShift";
         public string HandRotateModifier = "LeftShift";
         public string Menu = "Tab";
         public string ReloadBindings = "F10";
         public string ToggleCursor = "H";
+        public string ChainModifier = "LeftAlt";
 
         public string LeftTrigger = "Digit1";
         public string RightTrigger = "Digit2";
@@ -70,12 +72,14 @@ namespace KeyboardSorcery
         public static Key TurnRight { get; private set; }
 
         public static Key Jump { get; private set; }
+        public static Key Kick { get; private set; }
         public static Key Crouch { get; private set; }
         public static Key Sprint { get; private set; }
         public static Key HandRotateModifier { get; private set; }
         public static Key Menu { get; private set; }
         public static Key Reload { get; private set; }
         public static Key ToggleCursor { get; private set; }
+        public static Key ChainModifier { get; private set; }
 
         public static Key LeftTrigger { get; private set; }
         public static Key RightTrigger { get; private set; }
@@ -148,12 +152,14 @@ namespace KeyboardSorcery
             TurnRight = ParseKey(Config.TurnRight, Key.E);
 
             Jump = ParseKey(Config.Jump, Key.F);
+            Kick = ParseKey(Config.Kick, Key.G);
             Crouch = ParseKey(Config.Crouch, Key.LeftCtrl);
             Sprint = ParseKey(Config.Sprint, Key.LeftShift);
             HandRotateModifier = ParseKey(Config.HandRotateModifier, Key.LeftShift);
             Menu = ParseKey(Config.Menu, Key.Tab);
             Reload = ParseKey(Config.ReloadBindings, Key.F10);
             ToggleCursor = ParseKey(Config.ToggleCursor, Key.H);
+            ChainModifier = ParseKey(Config.ChainModifier, Key.LeftAlt);
 
             LeftTrigger = ParseKey(Config.LeftTrigger, Key.Digit1);
             RightTrigger = ParseKey(Config.RightTrigger, Key.Digit2);
