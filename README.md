@@ -144,6 +144,29 @@ The primary split follows the game's locomotion-controller side.
 If the grip grabs the object physically instead of catching it with telekinesis,
 move the hand closer or check that the intended object is being aimed at.
 
+### Bring a weapon into your hand
+
+The trigger pulls a telekinetically caught weapon, but it does not grab by
+itself.
+
+1. Aim the hand at the weapon: hold `RMB` for the right hand or `LMB` for the
+   left. Move the mouse, and use `Q`/`E` to turn.
+2. Hold `4` (right) or `3` (left) to catch the weapon with telekinesis. Keep
+   holding it.
+3. While still holding grip, hold `2` (right) or `1` (left) to pull it toward
+   the hand.
+4. When it touches the hand, the game transfers it to a normal grip. Keep the
+   grip key held.
+5. Release `4`/`3` to drop or throw it.
+
+If it does not transfer, keep pulling until the weapon touches the hand. If that
+still fails, release the grip key, move the hand onto the weapon, and press it
+again to grab physically.
+
+A weapon already within reach can be grabbed directly with `4`/`3`. If a spell
+is equipped, the trigger may cast it instead of pulling; use the other hand or
+an empty hand.
+
 ### Pinch interaction
 
 Some interactables and hand states accept a pinch input separately from the
