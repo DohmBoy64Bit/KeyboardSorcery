@@ -44,21 +44,32 @@ Copy the built DLL and manifest to:
 <Game>/BladeAndSorcery_Data/StreamingAssets/Mods/KeyboardSorcery/
   KeyboardSorcery.dll
   manifest.json
+  bindings.example.json
 ```
+
+`bindings.example.json` is a template; copy it to `bindings.json` in that
+folder if you want the mod-folder config to take precedence.
 
 The manifest `GameVersion` must equal the game's `minModVersion` (currently
 `1.0.0.0`), not the build number.
 
 ## Bindings
 
-On first launch the mod writes this file:
+The mod checks these locations in order:
 
-```
-%USERPROFILE%\AppData\LocalLow\Warpfrog\BladeAndSorcery\KeyboardSorcery\bindings.json
-```
+1. `<Game>/BladeAndSorcery_Data/StreamingAssets/Mods/KeyboardSorcery/bindings.json`
+   — optional mod-folder override. If present, it is read and never written.
+2. `%USERPROFILE%\AppData\LocalLow\Warpfrog\BladeAndSorcery\KeyboardSorcery\bindings.json`
+   — default live config; created with defaults if missing.
 
-Edit it, then press `F5` in-game to reload (or relaunch). Missing or unknown
-values fall back to that binding's default and log a warning.
+A `bindings.example.json` ships next to the DLL. Copy it to `bindings.json` in
+the mod folder if you want a portable, self-contained config. The mod folder can
+be read-only (for example under Program Files), which is why the default live
+config lives in user data.
+
+Edit the active file and press `F5` to reload (or relaunch). `F5` re-runs the
+search order, so creating a mod-folder `bindings.json` takes effect immediately.
+Missing or unknown values fall back to that binding's default and log a warning.
 
 Keyboard values are Input System `Key` names: `W`, `A`, `S`, `D`, `Tab`,
 `LeftCtrl`, `LeftShift`, `Digit1`, `F5`, and so on. Short aliases are accepted:

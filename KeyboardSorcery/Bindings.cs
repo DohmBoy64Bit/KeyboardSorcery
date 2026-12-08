@@ -50,10 +50,14 @@ namespace KeyboardSorcery
     /// </summary>
     public static class Bindings
     {
+        private static string modFolderRoot;
+
         public static BindingConfig Config { get; private set; } = new BindingConfig();
 
-        public static string ConfigPath =>
+        public static string UserConfigPath =>
             Path.Combine(Application.persistentDataPath, "KeyboardSorcery", "bindings.json");
+
+        public static string ConfigPath { get; private set; } = string.Empty;
 
         public static Key MoveForward { get; private set; }
         public static Key MoveBackward { get; private set; }
@@ -80,34 +84,52 @@ namespace KeyboardSorcery
         public static MouseBinding LeftHandButton { get; private set; }
         public static MouseBinding RightHandButton { get; private set; }
 
-        public static void Load()
+        public static void Load(string modFolderPath = null)
         {
+            if (!string.IsNullOrEmpty(modFolderPath))
+            {
+                modFolderRoot = modFolderPath;
+            }
+
             BindingConfig defaults = new BindingConfig();
+            string modConfig = GetModFolderConfigPath();
+            string userConfig = UserConfigPath;
+            string path = !string.IsNullOrEmpty(modConfig) && File.Exists(modConfig)
+                ? modConfig
+                : userConfig;
+            ConfigPath = path;
 
             try
             {
-                string path = ConfigPath;
-                if (!File.Exists(path))
+                if (File.Exists(path))
+                {
+                    string json = File.ReadAllText(path);
+                    Config = JsonConvert.DeserializeObject<BindingConfig>(json) ?? defaults;
+                    string source = path == modConfig ? "mod folder" : "user data";
+                    Debug.Log("[KeyboardSorcery] Loaded bindings from " + source + ": " + path);
+                }
+                else
                 {
                     Config = defaults;
                     Directory.CreateDirectory(Path.GetDirectoryName(path));
                     File.WriteAllText(path, JsonConvert.SerializeObject(Config, Formatting.Indented));
                     Debug.Log("[KeyboardSorcery] Wrote default bindings to " + path);
                 }
-                else
-                {
-                    string json = File.ReadAllText(path);
-                    Config = JsonConvert.DeserializeObject<BindingConfig>(json) ?? defaults;
-                    Debug.Log("[KeyboardSorcery] Loaded bindings from " + path);
-                }
             }
             catch (Exception ex)
             {
                 Config = defaults;
-                Debug.LogError("[KeyboardSorcery] Could not load bindings.json; using defaults. " + ex);
+                Debug.LogError("[KeyboardSorcery] Could not load bindings.json (" + path + "); using defaults. " + ex);
             }
 
             Apply();
+        }
+
+        private static string GetModFolderConfigPath()
+        {
+            return string.IsNullOrEmpty(modFolderRoot)
+                ? null
+                : Path.Combine(modFolderRoot, "bindings.json");
         }
 
         private static void Apply()

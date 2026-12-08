@@ -8,6 +8,9 @@
     <GameManaged Condition="'$(GameManaged)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Blade &amp; Sorcery\BladeAndSorcery_Data\Managed</GameManaged>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="bindings.example.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="ThunderRoad">
       <HintPath>$(GameManaged)\ThunderRoad.dll</HintPath>
       <Private>false</Private>

@@ -1,0 +1,22 @@
+{
+  "MoveForward": "W",
+  "MoveBackward": "S",
+  "MoveLeft": "A",
+  "MoveRight": "D",
+  "Jump": "Space",
+  "Crouch": "LeftCtrl",
+  "Sprint": "LeftShift",
+  "HandRotateModifier": "LeftShift",
+  "Menu": "Tab",
+  "ReloadBindings": "F5",
+  "LeftTrigger": "Digit1",
+  "RightTrigger": "Digit2",
+  "LeftGrip": "Digit3",
+  "RightGrip": "Digit4",
+  "LeftPrimary": "Z",
+  "RightPrimary": "C",
+  "LeftSecondary": "X",
+  "RightSecondary": "V",
+  "LeftHandButton": "LeftMouse",
+  "RightHandButton": "RightMouse"
+}
