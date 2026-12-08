@@ -16,9 +16,10 @@ namespace KeyboardSorcery
         public override void ScriptLoaded(ModManager.ModData modData)
         {
             base.ScriptLoaded(modData);
+            Bindings.Load();
             EventManager.OnPlayerPrefabSpawned += OnPlayerPrefabSpawned;
             EventManager.onCreatureSpawn += OnCreatureSpawned;
-            Debug.Log("[KeyboardSorcery] ScriptLoaded");
+            Debug.Log("[KeyboardSorcery] ScriptLoaded; bindings file: " + Bindings.ConfigPath);
         }
 
         private void OnPlayerPrefabSpawned()

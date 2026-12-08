@@ -49,7 +49,52 @@ Copy the built DLL and manifest to:
 The manifest `GameVersion` must equal the game's `minModVersion` (currently
 `1.0.0.0`), not the build number.
 
-## Controls (current proof build)
+## Bindings
+
+On first launch the mod writes this file:
+
+```
+%USERPROFILE%\AppData\LocalLow\Warpfrog\BladeAndSorcery\KeyboardSorcery\bindings.json
+```
+
+Edit it, then press `F5` in-game to reload (or relaunch). Missing or unknown
+values fall back to that binding's default and log a warning.
+
+Keyboard values are Input System `Key` names: `W`, `A`, `S`, `D`, `Tab`,
+`LeftCtrl`, `LeftShift`, `Digit1`, `F5`, and so on. Short aliases are accepted:
+`1`–`9` → `Digit1`–`Digit9`, `Ctrl` → `LeftCtrl`, `Shift`, `Alt`, `Esc`,
+`Spacebar`. Hand-control buttons use `LeftMouse`, `RightMouse`, `MiddleMouse`
+or `None` (`LMB` / `RMB` / `MMB` also work).
+
+```json
+{
+  "MoveForward": "W",
+  "MoveBackward": "S",
+  "MoveLeft": "A",
+  "MoveRight": "D",
+  "Jump": "Space",
+  "Crouch": "LeftCtrl",
+  "Sprint": "LeftShift",
+  "HandRotateModifier": "LeftShift",
+  "Menu": "Tab",
+  "ReloadBindings": "F5",
+  "LeftTrigger": "Digit1",
+  "RightTrigger": "Digit2",
+  "LeftGrip": "Digit3",
+  "RightGrip": "Digit4",
+  "LeftPrimary": "Z",
+  "RightPrimary": "C",
+  "LeftSecondary": "X",
+  "RightSecondary": "V",
+  "LeftHandButton": "LeftMouse",
+  "RightHandButton": "RightMouse"
+}
+```
+
+`LeftPrimary`/`RightPrimary` are the VR X/A buttons; `LeftSecondary`/`RightSecondary`
+are Y/B.
+
+## Controls (defaults; all bindings are configurable)
 
 | Input | Action |
 | --- | --- |

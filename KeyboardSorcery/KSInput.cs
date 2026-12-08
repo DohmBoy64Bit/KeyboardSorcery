@@ -6,8 +6,7 @@ namespace KeyboardSorcery
 {
     /// <summary>
     /// Minimal keyboard/mouse input for Blade & Sorcery's non-VR path.
-    /// Mouse: look, or hold LMB/RMB to move that hand; Shift rotates it; wheel changes depth.
-    /// WASD: move. Space: jump. C: crouch. 1/2: trigger. 3/4: grip.
+    /// All bindings come from KeyboardSorcery/bindings.json; F5 reloads it.
     /// </summary>
     public class KSInput : InputGamepad
     {
@@ -45,13 +44,19 @@ namespace KeyboardSorcery
 
             Transform head = Player.local.head.transform;
             Mouse mouse = Mouse.current;
-            UnityEngine.InputSystem.Keyboard kb = UnityEngine.InputSystem.Keyboard.current;
             Vector2 mouseDelta = mouse.delta.ReadValue();
 
-            // VR menu button -> Tab. While the player menu is open, let the mouse
-            // act as a cursor and suspend look/hand control.
+            if (Bindings.WasPressed(Bindings.Reload))
+            {
+                Bindings.Load();
+                Debug.Log("[KeyboardSorcery] Reloaded bindings from " + Bindings.ConfigPath);
+                return;
+            }
+
+            // VR menu button -> configured key. While the player menu is open, let
+            // the mouse act as a cursor and suspend look/hand control.
             bool menuOpen = UIPlayerMenu.instance != null && UIPlayerMenu.instance.IsShownToPlayer;
-            if (kb.tabKey.wasPressedThisFrame && UIPlayerMenu.instance != null)
+            if (Bindings.WasPressed(Bindings.Menu) && UIPlayerMenu.instance != null)
             {
                 PlayerControl.local.ToggleMenu(!menuOpen, false);
                 if (!menuOpen)
@@ -66,8 +71,8 @@ namespace KeyboardSorcery
                 return;
             }
 
-            bool controllingRight = mouse.rightButton.isPressed;
-            bool controllingLeft = mouse.leftButton.isPressed;
+            bool controllingRight = Bindings.IsMousePressed(Bindings.RightHandButton);
+            bool controllingLeft = Bindings.IsMousePressed(Bindings.LeftHandButton);
 
             if (controllingRight || controllingLeft)
             {
@@ -75,7 +80,7 @@ namespace KeyboardSorcery
                 int i = (int)controlledSide;
                 handOffset[i] += mouseDelta * HandMoveSensitivity;
 
-                if (kb.leftShiftKey.isPressed)
+                if (Bindings.IsPressed(Bindings.HandRotateModifier))
                 {
                     handYaw[i] += mouseDelta.x * HandRotateSensitivity;
                     handPitch[i] = Mathf.Clamp(handPitch[i] - mouseDelta.y * HandRotateSensitivity, -80f, 80f);
@@ -96,32 +101,31 @@ namespace KeyboardSorcery
             }
 
             Vector2 move = new Vector2(
-                (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f),
-                (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
-            sprinting = kb.leftShiftKey.isPressed;
+                (Bindings.IsPressed(Bindings.MoveRight) ? 1f : 0f) - (Bindings.IsPressed(Bindings.MoveLeft) ? 1f : 0f),
+                (Bindings.IsPressed(Bindings.MoveForward) ? 1f : 0f) - (Bindings.IsPressed(Bindings.MoveBackward) ? 1f : 0f));
+            sprinting = Bindings.IsPressed(Bindings.Sprint);
             Move(move);
 
-            if (kb.spaceKey.wasPressedThisFrame)
+            if (Bindings.WasPressed(Bindings.Jump))
             {
                 Player.local.locomotion.Jump(true);
             }
-            if (kb.spaceKey.wasReleasedThisFrame)
+            if (Bindings.WasReleased(Bindings.Jump))
             {
                 Player.local.locomotion.Jump(false);
             }
-            if (kb.leftCtrlKey.wasPressedThisFrame)
+            if (Bindings.WasPressed(Bindings.Crouch))
             {
                 Player.local.crouching = !Player.local.crouching;
             }
 
-            // VR face buttons.
-            // X (left primary) -> Z, A (right primary) -> C:
-            // spell selection + alternate use + telekinesis repel, held.
-            // Y (left secondary) -> X, B (right secondary) -> V: UsePower.
-            HandlePrimary(Side.Left, kb.zKey.wasPressedThisFrame, kb.zKey.wasReleasedThisFrame);
-            HandlePrimary(Side.Right, kb.cKey.wasPressedThisFrame, kb.cKey.wasReleasedThisFrame);
-            HandleSecondary(kb.xKey.wasPressedThisFrame, kb.xKey.wasReleasedThisFrame);
-            HandleSecondary(kb.vKey.wasPressedThisFrame, kb.vKey.wasReleasedThisFrame);
+            // VR face buttons, mapped from bindings.json.
+            // Primary (X/A): spell selection + alternate use + telekinesis repel, held.
+            // Secondary (Y/B): UsePower.
+            HandlePrimary(Side.Left, Bindings.WasPressed(Bindings.LeftPrimary), Bindings.WasReleased(Bindings.LeftPrimary));
+            HandlePrimary(Side.Right, Bindings.WasPressed(Bindings.RightPrimary), Bindings.WasReleased(Bindings.RightPrimary));
+            HandleSecondary(Bindings.WasPressed(Bindings.LeftSecondary), Bindings.WasReleased(Bindings.LeftSecondary));
+            HandleSecondary(Bindings.WasPressed(Bindings.RightSecondary), Bindings.WasReleased(Bindings.RightSecondary));
 
             for (int i = 0; i < 2; i++)
             {
@@ -156,8 +160,8 @@ namespace KeyboardSorcery
                 lastGrip[i] = target;
                 hasLast[i] = true;
 
-                float trigger = (side == Side.Left ? kb.digit1Key.isPressed : kb.digit2Key.isPressed) ? 1f : 0f;
-                float grip = (side == Side.Left ? kb.digit3Key.isPressed : kb.digit4Key.isPressed) ? 1f : 0f;
+                float trigger = Bindings.IsPressed(side == Side.Left ? Bindings.LeftTrigger : Bindings.RightTrigger) ? 1f : 0f;
+                float grip = Bindings.IsPressed(side == Side.Left ? Bindings.LeftGrip : Bindings.RightGrip) ? 1f : 0f;
 
                 PlayerControl.Hand hand = PlayerControl.GetHand(side);
                 hand.thumbCurl = grip;
