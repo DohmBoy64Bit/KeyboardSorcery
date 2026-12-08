@@ -19,7 +19,7 @@ namespace KeyboardSorcery
             Bindings.Load(modData != null ? modData.fullPath : null);
             EventManager.OnPlayerPrefabSpawned += OnPlayerPrefabSpawned;
             EventManager.onCreatureSpawn += OnCreatureSpawned;
-            Debug.Log("[KeyboardSorcery] ScriptLoaded; bindings file: " + Bindings.ConfigPath);
+            KSLog.Info("[KeyboardSorcery] ScriptLoaded; bindings file: " + Bindings.ConfigPath);
         }
 
         private void OnPlayerPrefabSpawned()
@@ -44,7 +44,7 @@ namespace KeyboardSorcery
 
             if (Player.local.creature == null)
             {
-                Debug.Log("[KeyboardSorcery] Player prefab spawned; waiting for local creature");
+                KSLog.Info("[KeyboardSorcery] Player prefab spawned; waiting for local creature");
                 return;
             }
 
@@ -63,7 +63,7 @@ namespace KeyboardSorcery
             Cursor.visible = false;
 
             attached = true;
-            Debug.Log("[KeyboardSorcery] Input installed: loader=" + PlayerControl.loader
+            KSLog.Info("[KeyboardSorcery] Input installed: loader=" + PlayerControl.loader
                 + " controller=" + PlayerControl.controller
                 + " vrEnabled=" + PlayerControl.vrEnabled
                 + " userPresence=" + PlayerControl.userPresence);
@@ -81,7 +81,7 @@ namespace KeyboardSorcery
             if (PlayerControl.inputLoaded && PlayerControl.input != input)
             {
                 PlayerControl.input = input;
-                Debug.Log("[KeyboardSorcery] Re-installed input after game overwrote it");
+                KSLog.Info("[KeyboardSorcery] Re-installed input after game overwrote it");
             }
         }
 

@@ -122,6 +122,10 @@ if you set it back to Space.
 **KeyboardSorcery**. It controls Q/E keyboard turning and applies live. Key
 bindings themselves remain in `bindings.json`.
 
+`Debug Logging` (default **off**) toggles the `[KeyboardSorcery]` info lines in
+`Player.log`, including the periodic hand/button state. Warnings and errors are
+always logged.
+
 ## Controls (defaults; all bindings are configurable)
 
 | Input | Action |
@@ -174,8 +178,9 @@ move the hand closer or make sure the object is the one being aimed at.
 
 ## Known limitations
 
-- Log lines include both hand grip positions and use/grip/cast/alternate/pinch
-  button states, but not finger curl values.
+- Debug logging is off by default; enable it in ModOptions to write both hand
+  grip positions and use/grip/cast/alternate/pinch button states. Finger curl
+  values are not logged.
 - UI/menu interaction in no-VR mode is untested.
 - Hand targets are teleported each frame, which can cause physics drift when the
   virtual grip intersects the world.

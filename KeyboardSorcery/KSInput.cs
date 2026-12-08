@@ -29,7 +29,7 @@ namespace KeyboardSorcery
 
         public KSInput()
         {
-            Debug.Log("[KeyboardSorcery] KSInput constructed");
+            KSLog.Info("[KeyboardSorcery] KSInput constructed");
         }
 
         public override void Update()
@@ -50,7 +50,7 @@ namespace KeyboardSorcery
             if (Bindings.WasPressed(Bindings.Reload))
             {
                 Bindings.Load();
-                Debug.Log("[KeyboardSorcery] Reloaded bindings from " + Bindings.ConfigPath);
+                KSLog.Info("[KeyboardSorcery] Reloaded bindings from " + Bindings.ConfigPath);
                 return;
             }
 
@@ -61,7 +61,7 @@ namespace KeyboardSorcery
             if (Bindings.WasPressed(Bindings.ToggleCursor))
             {
                 hideCursor = !hideCursor;
-                Debug.Log("[KeyboardSorcery] Cursor hidden=" + hideCursor);
+                KSLog.Info("[KeyboardSorcery] Cursor hidden=" + hideCursor);
             }
 
             ApplyCursor(menuOpen);
@@ -195,10 +195,10 @@ namespace KeyboardSorcery
             }
 
             frames++;
-            if (frames - lastLogFrame >= 120)
+            if (KeyboardSorceryOptions.DebugLogging && frames - lastLogFrame >= 120)
             {
                 lastLogFrame = frames;
-                Debug.Log("[KeyboardSorcery] alive frame=" + frames
+                KSLog.Info("[KeyboardSorcery] alive frame=" + frames
                     + " head=" + head.position
                     + " L=" + GripPosition(Side.Left)
                     + " R=" + GripPosition(Side.Right)

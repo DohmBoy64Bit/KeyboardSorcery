@@ -112,20 +112,20 @@ namespace KeyboardSorcery
                     string json = File.ReadAllText(path);
                     Config = JsonConvert.DeserializeObject<BindingConfig>(json) ?? defaults;
                     string source = path == modConfig ? "mod folder" : "user data";
-                    Debug.Log("[KeyboardSorcery] Loaded bindings from " + source + ": " + path);
+                    KSLog.Info("[KeyboardSorcery] Loaded bindings from " + source + ": " + path);
                 }
                 else
                 {
                     Config = defaults;
                     Directory.CreateDirectory(Path.GetDirectoryName(path));
                     File.WriteAllText(path, JsonConvert.SerializeObject(Config, Formatting.Indented));
-                    Debug.Log("[KeyboardSorcery] Wrote default bindings to " + path);
+                    KSLog.Info("[KeyboardSorcery] Wrote default bindings to " + path);
                 }
             }
             catch (Exception ex)
             {
                 Config = defaults;
-                Debug.LogError("[KeyboardSorcery] Could not load bindings.json (" + path + "); using defaults. " + ex);
+                KSLog.Error("[KeyboardSorcery] Could not load bindings.json (" + path + "); using defaults. " + ex);
             }
 
             Apply();
@@ -170,7 +170,7 @@ namespace KeyboardSorcery
 
             if (Jump == Key.Space)
             {
-                Debug.LogWarning("[KeyboardSorcery] Jump is bound to Space, which the game's Spectator component uses to toggle pause. Rebind Jump in bindings.json to avoid the camera/pause conflict.");
+                KSLog.Warn("[KeyboardSorcery] Jump is bound to Space, which the game's Spectator component uses to toggle pause. Rebind Jump in bindings.json to avoid the camera/pause conflict.");
             }
         }
 
@@ -233,7 +233,7 @@ namespace KeyboardSorcery
 
             if (!string.IsNullOrWhiteSpace(raw))
             {
-                Debug.LogWarning("[KeyboardSorcery] Unknown key '" + raw + "' for binding; using " + fallback);
+                KSLog.Warn("[KeyboardSorcery] Unknown key '" + raw + "' for binding; using " + fallback);
             }
             return fallback;
         }
@@ -262,7 +262,7 @@ namespace KeyboardSorcery
                 case "":
                     return MouseBinding.None;
                 default:
-                    Debug.LogWarning("[KeyboardSorcery] Unknown mouse binding '" + raw + "'; using " + fallback);
+                    KSLog.Warn("[KeyboardSorcery] Unknown mouse binding '" + raw + "'; using " + fallback);
                     return fallback;
             }
         }
