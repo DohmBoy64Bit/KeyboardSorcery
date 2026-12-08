@@ -29,6 +29,7 @@ namespace KeyboardSorcery
         public string HandRotateModifier = "LeftShift";
         public string Menu = "Tab";
         public string ReloadBindings = "F10";
+        public string ToggleCursor = "H";
 
         public string LeftTrigger = "Digit1";
         public string RightTrigger = "Digit2";
@@ -70,6 +71,7 @@ namespace KeyboardSorcery
         public static Key HandRotateModifier { get; private set; }
         public static Key Menu { get; private set; }
         public static Key Reload { get; private set; }
+        public static Key ToggleCursor { get; private set; }
 
         public static Key LeftTrigger { get; private set; }
         public static Key RightTrigger { get; private set; }
@@ -145,6 +147,7 @@ namespace KeyboardSorcery
             HandRotateModifier = ParseKey(Config.HandRotateModifier, Key.LeftShift);
             Menu = ParseKey(Config.Menu, Key.Tab);
             Reload = ParseKey(Config.ReloadBindings, Key.F10);
+            ToggleCursor = ParseKey(Config.ToggleCursor, Key.H);
 
             LeftTrigger = ParseKey(Config.LeftTrigger, Key.Digit1);
             RightTrigger = ParseKey(Config.RightTrigger, Key.Digit2);

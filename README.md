@@ -89,6 +89,7 @@ or `None` (`LMB` / `RMB` / `MMB` also work).
   "HandRotateModifier": "LeftShift",
   "Menu": "Tab",
   "ReloadBindings": "F10",
+  "ToggleCursor": "H",
   "LeftTrigger": "Digit1",
   "RightTrigger": "Digit2",
   "LeftGrip": "Digit3",
@@ -103,7 +104,9 @@ or `None` (`LMB` / `RMB` / `MMB` also work).
 ```
 
 `LeftPrimary`/`RightPrimary` are the VR X/A buttons; `LeftSecondary`/`RightSecondary`
-are Y/B.
+are Y/B. The cursor is locked and hidden during play; `ToggleCursor` (default `H`)
+releases it. The cursor is always shown while the player menu or pause screen is
+open.
 
 **Do not bind Jump to `Space`.** The game's `Spectator.ManagedUpdate` reads Space
 directly and toggles pause, even outside spectator mode, which makes the camera
@@ -128,13 +131,12 @@ if you set it back to Space.
 | `V` | Right B: `UsePower` |
 | `Tab` | Menu button: toggle player menu (mouse becomes cursor) |
 | `F10` | Reload `bindings.json` |
+| `H` | Toggle cursor lock/hide |
 | `F` | Jump |
 | `Left Ctrl` | Crouch toggle |
 
 ## Known limitations
 
-- Cursor is not locked or hidden yet; at a screen edge, relative mouse movement
-  stops registering.
 - Left-hand pose and button state are not logged yet; only the right grip is.
 - UI/menu interaction in no-VR mode is untested.
 - Hand targets are teleported each frame, which can cause physics drift when the

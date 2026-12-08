@@ -25,6 +25,7 @@ namespace KeyboardSorcery
 
         private int frames;
         private int lastLogFrame = -999;
+        private bool hideCursor = true;
 
         public KSInput()
         {
@@ -56,14 +57,19 @@ namespace KeyboardSorcery
             // VR menu button -> configured key. While the player menu is open, let
             // the mouse act as a cursor and suspend look/hand control.
             bool menuOpen = UIPlayerMenu.instance != null && UIPlayerMenu.instance.IsShownToPlayer;
+
+            if (Bindings.WasPressed(Bindings.ToggleCursor))
+            {
+                hideCursor = !hideCursor;
+                Debug.Log("[KeyboardSorcery] Cursor hidden=" + hideCursor);
+            }
+
+            ApplyCursor(menuOpen);
+
             if (Bindings.WasPressed(Bindings.Menu) && UIPlayerMenu.instance != null)
             {
                 PlayerControl.local.ToggleMenu(!menuOpen, false);
-                if (!menuOpen)
-                {
-                    Cursor.lockState = CursorLockMode.None;
-                    Cursor.visible = true;
-                }
+                ApplyCursor(!menuOpen);
                 return;
             }
             if (menuOpen)
@@ -187,6 +193,20 @@ namespace KeyboardSorcery
                     + " head=" + head.position
                     + " rightGrip=" + gripPos
                     + " input=" + (PlayerControl.input != null ? PlayerControl.input.GetType().Name : "null"));
+            }
+        }
+
+        private void ApplyCursor(bool menuOpen)
+        {
+            bool shouldHide = hideCursor && !menuOpen && !TimeManager.isPaused && Application.isFocused;
+            CursorLockMode target = shouldHide ? CursorLockMode.Locked : CursorLockMode.None;
+            if (Cursor.lockState != target)
+            {
+                Cursor.lockState = target;
+            }
+            if (Cursor.visible == shouldHide)
+            {
+                Cursor.visible = !shouldHide;
             }
         }
 

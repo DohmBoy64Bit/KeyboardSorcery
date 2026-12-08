@@ -9,6 +9,7 @@
   "HandRotateModifier": "LeftShift",
   "Menu": "Tab",
   "ReloadBindings": "F10",
+  "ToggleCursor": "H",
   "LeftTrigger": "Digit1",
   "RightTrigger": "Digit2",
   "LeftGrip": "Digit3",

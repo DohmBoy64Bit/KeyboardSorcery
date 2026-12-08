@@ -59,6 +59,9 @@ namespace KeyboardSorcery
             PlayerControl.vrEnabled = false;
             PlayerControl.userPresence = false;
 
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+
             attached = true;
             Debug.Log("[KeyboardSorcery] Input installed: loader=" + PlayerControl.loader
                 + " controller=" + PlayerControl.controller
@@ -84,6 +87,8 @@ namespace KeyboardSorcery
 
         public override void ScriptUnload()
         {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
             EventManager.OnPlayerPrefabSpawned -= OnPlayerPrefabSpawned;
             EventManager.onCreatureSpawn -= OnCreatureSpawned;
         }
