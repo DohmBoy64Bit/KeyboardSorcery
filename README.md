@@ -1,81 +1,153 @@
 # KeyboardSorcery
 
-Proof-of-concept ThunderScript mod that replaces Blade & Sorcery's input system
-and drives the game's own non-VR head/hand pose path from keyboard and mouse.
+KeyboardSorcery is a ThunderScript mod for Blade & Sorcery that maps the game's
+virtual head and hands to a keyboard and mouse. It is intended for playing or
+testing the game without a VR headset.
 
-## Status — working checkpoint (2026-12-08)
+**Status:** early proof of concept, verified against Blade & Sorcery 1.4.1.42042
+on 2026-12-08. There is no packaged release or license yet, and no support
+channel is configured.
 
-Verified in the installed game (Blade & Sorcery 1.4.1.42042, Steam app 629730,
-buildid 27125791):
+## Compatibility
 
-- The mod loads from `BladeAndSorcery_Data/StreamingAssets/Mods/KeyboardSorcery/`.
-- `PlayerControl.input` is replaced with `KeyboardSorcery.KSInput`.
-- `PlayerControl.loader = Loader.None`, `controller = Keyboard`,
-  `vrEnabled = false`, `userPresence = false`.
-- `KSInput.Update` runs every frame in-game and is logged from `Player.log`.
-- Right-hand mouse control verified from the log: with the head stationary, the
-  right `PlayerHand.grip` moved about 0.24 m after a synthetic RMB drag.
+- Blade & Sorcery 1.4.1.42042 (Steam app 629730), Windows Steam build.
+- Uses the game's Mono `ThunderRoad.dll`.
+- Launch the game with `-vrmode none` to select the game's no-XR fallback.
+- Other game versions, platforms, and VR configurations are untested.
 
-Pending manual test: full WASD/look/grab/trigger set, left hand, UI.
+## Requirements
 
-## Target
+- Blade & Sorcery 1.4.1.42042 installed.
+- Windows, matching the tested build.
+- .NET SDK with .NET Framework 4.7.2 reference assemblies, if building from source.
+- Write access to the game's `BladeAndSorcery_Data/StreamingAssets/Mods` folder.
 
-- Blade & Sorcery 1.4.1.42042 (Unity Mono, ThunderRoad.dll).
-- Launch with `-vrmode none` to force the game's no-XR fallback
-  (`No XR loader could be initialized!` → `Using keyboard & mouse input system`).
+## Installation
 
-## Build
+### Build from source
+
+From the repository root:
 
 ```powershell
 dotnet build .\KeyboardSorcery\KeyboardSorcery.csproj -c Release
 ```
 
-`GameManaged` defaults to the Steam install path; override it for another install:
+The project references DLLs from the game's `Managed` folder. If the game is
+installed outside the default Steam path, set `GameManaged`:
 
 ```powershell
 dotnet build .\KeyboardSorcery\KeyboardSorcery.csproj -c Release -p:GameManaged="D:\Steam\steamapps\common\Blade & Sorcery\BladeAndSorcery_Data\Managed"
 ```
 
-## Install
+### Install the mod
 
-Copy the built DLL and manifest to:
+Close the game. Copy the build output and manifest into:
 
-```
-<Game>/BladeAndSorcery_Data/StreamingAssets/Mods/KeyboardSorcery/
+```text
+<Game>\BladeAndSorcery_Data\StreamingAssets\Mods\KeyboardSorcery\
   KeyboardSorcery.dll
   manifest.json
   bindings.example.json
 ```
 
-`bindings.example.json` is a template; copy it to `bindings.json` in that
-folder if you want the mod-folder config to take precedence.
+`bindings.example.json` is optional at runtime, but it documents the default
+bindings. Copy it to `bindings.json` in the same folder if you want the
+mod-folder config to take precedence.
 
-The manifest `GameVersion` must equal the game's `minModVersion` (currently
-`1.0.0.0`), not the build number.
+Start the game with `-vrmode none`.
 
-## Bindings
+To confirm the mod loaded, open
+`%USERPROFILE%\AppData\LocalLow\Warpfrog\BladeAndSorcery\Player.log` and look for:
 
-The mod checks these locations in order:
+```text
+No XR loader could be initialized!
+[ModManager][ThunderScript][KeyboardSorcery] Loaded ThunderScript: KeyboardSorcery.KeyboardSorceryMod
+```
 
-1. `<Game>/BladeAndSorcery_Data/StreamingAssets/Mods/KeyboardSorcery/bindings.json`
-   — optional mod-folder override. If present, it is read and never written.
+If the second line is missing, check the folder layout and `manifest.json`.
+
+## Controls
+
+Defaults are shown. All bindings can be changed in `bindings.json`.
+
+### Movement and view
+
+| Input | Action |
+| --- | --- |
+| `W` `A` `S` `D` | Move |
+| `Q` / `E` | Turn left / right |
+| Mouse | Head look when no hand button is held |
+| `Shift` | Sprint |
+| Mouse wheel while holding a hand button | Hand depth |
+
+### Hands and actions
+
+| Input | Action |
+| --- | --- |
+| Hold `LMB` / `RMB` + mouse | Move left / right hand |
+| `Shift` + held mouse button + mouse | Rotate that hand |
+| `1` / `2` | Left / right trigger: use, cast, telekinesis pull |
+| `3` / `4` | Left / right grip: grab, telekinesis catch, release |
+| Hold `Z` / `C` | Left X / right A: spell wheel, alternate use, telekinesis repel |
+| `X` / `V` | Left Y / right B: `UsePower` |
+
+### Interface
+
+| Input | Action |
+| --- | --- |
+| `Tab` | Player menu; the cursor appears |
+| `H` | Toggle cursor lock and visibility |
+| `F10` | Reload `bindings.json` |
+| `F` | Jump |
+| `Left Ctrl` | Crouch toggle |
+
+`Shift` is both sprint and the hand-rotation modifier by default. While a hand
+button is held, `Shift` rotates that hand; otherwise it sprints.
+
+## Examples
+
+### Cast a spell
+
+1. Hold `Z` (left) or `C` (right) to open that hand's spell wheel.
+2. Keep it held and move the matching hand with `LMB` or `RMB` plus the mouse.
+3. Release `Z`/`C` to load the highlighted spell.
+4. Aim the hand: hold its mouse button and move the mouse. `Shift` + mouse
+   rotates the hand, the wheel changes depth, and `Q`/`E` turn.
+5. Hold `1` (left) or `2` (right) to charge. Release to cast. Channeled spells
+   such as lightning remain active while the trigger is held.
+
+### Pull and push with telekinesis
+
+1. Aim the hand at the object with the matching mouse button.
+2. Press `3` (left) or `4` (right) to catch it with telekinesis.
+3. While it is caught:
+   - Hold `1`/`2` to pull it toward the hand.
+   - Hold `Z`/`C` to push or repel it. This does not open the spell wheel while
+     a telekinesis object is caught.
+   - Move the hand to move the object; `Q`/`E` turn.
+4. Release `3`/`4` to release or throw it.
+
+If the grip grabs the object physically instead of catching it with telekinesis,
+move the hand closer or check that the intended object is being aimed at.
+
+## Configuration
+
+### Bindings
+
+The mod reads `bindings.json` from the first location that exists:
+
+1. `<Game>\BladeAndSorcery_Data\StreamingAssets\Mods\KeyboardSorcery\bindings.json`
+   is an optional mod-folder override. The mod reads it and never writes to it.
 2. `%USERPROFILE%\AppData\LocalLow\Warpfrog\BladeAndSorcery\KeyboardSorcery\bindings.json`
-   — default live config; created with defaults if missing.
+   is the default live config. The mod creates it with defaults if missing.
 
-A `bindings.example.json` ships next to the DLL. Copy it to `bindings.json` in
-the mod folder if you want a portable, self-contained config. The mod folder can
-be read-only (for example under Program Files), which is why the default live
-config lives in user data.
+The repository includes [bindings.example.json](./KeyboardSorcery/bindings.example.json).
+Copy it to `bindings.json` in the mod folder for a self-contained config.
 
-Edit the active file and press `F10` to reload (or relaunch). `F10` re-runs the
-search order, so creating a mod-folder `bindings.json` takes effect immediately.
-Missing or unknown values fall back to that binding's default and log a warning.
+Edit the active file and press `F10` in game to reload it. `F10` re-runs the
+search order, so adding a mod-folder config takes effect immediately.
 
-Keyboard values are Input System `Key` names: `W`, `A`, `S`, `D`, `Tab`,
-`LeftCtrl`, `LeftShift`, `Digit1`, `F10`, and so on. Short aliases are accepted:
-`1`–`9` → `Digit1`–`Digit9`, `Ctrl` → `LeftCtrl`, `Shift`, `Alt`, `Esc`,
-`Spacebar`. Hand-control buttons use `LeftMouse`, `RightMouse`, `MiddleMouse`
-or `None` (`LMB` / `RMB` / `MMB` also work).
+The default file:
 
 ```json
 {
@@ -105,100 +177,108 @@ or `None` (`LMB` / `RMB` / `MMB` also work).
 }
 ```
 
-`LeftPrimary`/`RightPrimary` are the VR X/A buttons; `LeftSecondary`/`RightSecondary`
-are Y/B. Mouse X turns the head only when no hand button is held; use `Q`/`E` to
-turn while positioning a hand. The cursor is locked and hidden during play;
-`ToggleCursor` (default `H`) releases it. The cursor is always shown while the
-player menu or pause screen is open.
+Keyboard values are Input System `Key` names such as `W`, `Tab`, `LeftCtrl`,
+`LeftShift`, and `Digit1`. Short aliases are accepted: `0`-`9` map to
+`Digit0`-`Digit9`; `Ctrl`, `Shift`, `Alt`, `Esc`, and `Spacebar` are also
+recognized. Hand buttons use `LeftMouse`, `RightMouse`, `MiddleMouse`, or
+`None`; `LMB`, `RMB`, and `MMB` also work.
 
-**Do not bind Jump to `Space`.** The game's `Spectator.ManagedUpdate` reads Space
-directly and toggles pause, even outside spectator mode, which makes the camera
-behave as if it went underground. The default Jump is `F`; the mod logs a warning
-if you set it back to Space.
+Unknown values log a warning and fall back to that binding's default.
 
-## ModOptions
+### ModOptions
 
-`Turn Speed` (30–360°/s, default 90) appears in the in-game mods menu under
-**KeyboardSorcery**. It controls Q/E keyboard turning and applies live. Key
-bindings themselves remain in `bindings.json`.
+Both options are in the in-game mods menu under **KeyboardSorcery**.
 
-`Debug Logging` (default **off**) toggles the `[KeyboardSorcery]` info lines in
-`Player.log`, including the periodic hand/button state. Warnings and errors are
-always logged.
+| Option | Default | Effect |
+| --- | --- | --- |
+| Turn Speed | 90°/s | Q/E turn speed; range 30-360°/s |
+| Debug Logging | Off | Writes `[KeyboardSorcery]` info lines to `Player.log`; warnings and errors always log |
 
-## Controls (defaults; all bindings are configurable)
+### Game key conflicts
 
-| Input | Action |
+The game handles two keys directly, so the mod avoids them by default:
+
+- The game's Spectator component reads `Space` directly and toggles pause, even outside spectator mode. Jump defaults to `F`.
+- `F5` opens the game's debug panel. Binding reload defaults to `F10`.
+
+`Tab` opens the player menu and releases the cursor. `H` toggles cursor lock.
+
+## Troubleshooting
+
+- **No movement or look:** confirm the game was started with `-vrmode none` and
+  that `Player.log` contains the two lines from Installation.
+- **Jump pauses the game:** if you rebound `Jump` to `Space`, the game also
+  pauses. Use `F` or another key. The mod logs a warning when Jump is set to
+  Space.
+- **Cursor is stuck or invisible:** press `H`. The cursor is shown while the
+  player menu or pause screen is open.
+- **Bindings are ignored:** the mod-folder `bindings.json` takes precedence over
+  the AppData file. Check which file exists, then press `F10`.
+- **Unknown key warnings:** check `Player.log`; the affected binding falls back
+  to its default.
+
+### Uninstall
+
+Delete the `KeyboardSorcery` folder from
+`BladeAndSorcery_Data/StreamingAssets/Mods/`.
+
+Optionally delete
+`%USERPROFILE%\AppData\LocalLow\Warpfrog\BladeAndSorcery\KeyboardSorcery\bindings.json`.
+
+## Development
+
+The mod replaces `PlayerControl.input` with `KSInput`, an `InputGamepad`
+subclass. `KSInput.Update` writes `Player.local.GetHand(side).grip.transform`
+and rotates `Player.local.head.transform`, then calls the game's `Use`, `Grip`,
+`Cast`, `TelekinesisPull`, `SpellSelection`, and related input methods. It uses
+the game's no-XR fallback; no VR runtime or injected tracking driver is
+required.
+
+The game's own non-VR gamepad mode uses the same grip and head transform path.
+
+### Source layout
+
+| Path | Purpose |
 | --- | --- |
-| `W A S D` | Move |
-| `Q` / `E` | Turn left / right (works while holding a hand button) |
-| Mouse (no buttons) | Head look |
-| Hold `RMB` + mouse | Move right hand |
-| Hold `LMB` + mouse | Move left hand |
-| `Shift` + held mouse button + mouse | Rotate that hand |
-| Wheel while holding a mouse button | Hand depth |
-| `1` / `2` | Left / right trigger |
-| `3` / `4` | Left / right grip |
-| `Z` | Left X: spell selection + alternate use + telekinesis repel (hold) |
-| `C` | Right A: spell selection + alternate use + telekinesis repel (hold) |
-| `X` | Left Y: `UsePower` |
-| `V` | Right B: `UsePower` |
-| `Tab` | Menu button: toggle player menu (mouse becomes cursor) |
-| `F10` | Reload `bindings.json` |
-| `H` | Toggle cursor lock/hide |
-| `F` | Jump |
-| `Left Ctrl` | Crouch toggle |
+| `KeyboardSorcery/KeyboardSorceryMod.cs` | ThunderScript entry point |
+| `KeyboardSorcery/KSInput.cs` | Per-frame input and hand/head pose |
+| `KeyboardSorcery/Bindings.cs` | JSON binding loader |
+| `KeyboardSorcery/ModOptions.cs` | In-game ModOptions |
+| `KeyboardSorcery/KSLog.cs` | Toggleable logging |
+| `KeyboardSorcery/bindings.example.json` | Default binding template |
+| `KeyboardSorcery/manifest.json` | Mod manifest |
 
-## Examples (default controls)
+### Build notes
 
-### Cast a spell
-
-1. Hold `Z` (left hand) or `C` (right hand) to open that hand’s spell wheel.
-2. Keep it held and move the matching hand with `LMB` (left) or `RMB` (right)
-   plus mouse movement.
-3. Release `Z`/`C` to load the highlighted spell into that hand.
-4. Aim the hand: hold its mouse button and move the mouse; `Shift` + mouse
-   rotates the hand, the wheel changes depth, and `Q`/`E` turn.
-5. Hold `1` (left) or `2` (right) trigger to charge. **Release to cast.**
-   Channeled spells such as lightning stay active while the trigger is held.
-
-### Telekinesis — pull and push
-
-1. Aim the hand at the object with `LMB`/`RMB` + mouse.
-2. Press `3` (left) or `4` (right) grip to catch it with telekinesis.
-3. While it is caught:
-   - Hold `1`/`2` trigger to **pull** it toward the hand.
-   - Hold `Z`/`C` primary to **push/repel** it away. While a telekinesis
-     object is caught, this button does not open the spell wheel.
-   - Move the hand to move the object; `Q`/`E` turn.
-4. Release `3`/`4` to release or throw it.
-
-If grip grabs the object physically instead of catching it with telekinesis,
-move the hand closer or make sure the object is the one being aimed at.
+- The project targets .NET Framework 4.7.2 and references the game's Managed
+  assemblies.
+- `manifest.json` `GameVersion` must equal the game's `minModVersion`
+  (`1.0.0.0` in the tested build), not the game build number.
+- No automated tests are included.
 
 ## Known limitations
 
-- Debug logging is off by default; enable it in ModOptions to write both hand
-  grip positions and use/grip/cast/alternate/pinch button states. Finger curl
-  values are not logged.
-- UI/menu interaction in no-VR mode is untested.
-- Hand targets are teleported each frame, which can cause physics drift when the
-  virtual grip intersects the world.
+- Only Blade & Sorcery 1.4.1.42042 has been tested. Other versions may change
+  the input or hand-pose APIs.
+- Menus and UI interaction are minimally handled and not fully tested.
+- Hand targets are set directly each frame. The physical hand can drift or clip
+  when the virtual grip intersects level geometry.
+- Debug logging is off by default. Enable it in ModOptions to write hand-pose and
+  button-state lines.
+- This is a proof of concept, not a complete non-VR conversion of the game.
 
-## Design route (proven from the shipped binary)
+## Support
 
-`PlayerControl.input` is a public static `InputBase`; `PlayerControl.ManagedUpdate`
-calls `input.Update()` every frame. `InputGamepad.UpdateHand` already writes
-`Player.local.GetHand(side).grip.transform` from the head pose in the game's own
-non-VR gamepad mode, and `InputGamepad.Look` rotates `Player.local.head.transform`.
-KeyboardSorcery reuses that path instead of the NoVR-style transform reparenting
-hack.
+This repository has no issue tracker or support channel configured.
 
-ReversePort proof case: `can-keyboardsorcery-drive-blade-sorcery`
-(`%USERPROFILE%\.reverseport\cases\can-keyboardsorcery-drive-blade-sorcery\REPORT.md`).
+## License
 
-## Third-party reference
+No license file is included in this repository. Do not assume permission to use,
+modify, or redistribute the code.
 
-`References/NoVR` is local decompiled prior art used only for research. It is
-excluded from git because its published permissions restrict forks and
-AI-assisted modifications.
+Blade & Sorcery and ThunderRoad are the property of WarpFrog. This is an
+unofficial mod and is not affiliated with or endorsed by WarpFrog.
+
+No third-party code or assets are included in the tracked repository. The NoVR
+mod was consulted as prior art during development; its code is not part of this
+project.
