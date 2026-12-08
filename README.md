@@ -128,6 +128,10 @@ The primary split follows the game's locomotion-controller side.
 5. Hold `1` (left) or `2` (right) to charge. Release to cast. Channeled spells
    such as lightning remain active while the trigger is held.
 
+Projectile spells throw using the hand's release velocity. Projectile Release
+Assist (default On) adds a head-forward throw when the hand is stationary; fast
+flicks keep their direction.
+
 ### Pull and push with telekinesis
 
 1. Aim the hand at the object with the matching mouse button.
@@ -258,12 +262,13 @@ Unknown values log a warning and fall back to that binding's default.
 
 ### ModOptions
 
-Both options are in the in-game mods menu under **Keyboard Sorcery**.
+The options are in the in-game mods menu under **Keyboard Sorcery**.
 
 | Option | Default | Effect |
 | --- | --- | --- |
 | Turn Speed | 90°/s | Q/E turn speed; range 30-360°/s |
 | Debug Logging | Off | Writes `[KeyboardSorcery]` info lines to `Player.log`; warnings and errors always log |
+| Projectile Release Assist | On | Fires projectile and gravity spells forward when released with a stationary hand; fast flicks keep their direction |
 
 ## Troubleshooting
 

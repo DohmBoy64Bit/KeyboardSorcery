@@ -1,4 +1,5 @@
 using ThunderRoad;
+using ThunderRoad.Skill.Spell;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -23,6 +24,8 @@ namespace KeyboardSorcery
         private const float BaseHandSideOffset = 0.22f;
         private const float BaseHandHeightOffset = -0.18f;
         private const float BaseHandForwardOffset = 0.5f;
+        private const float ProjectileReleaseSpeed = 4f;
+        private const float ProjectileThrowThreshold = 1f;
         private const int LogIntervalFrames = 120;
 
         private readonly Vector2[] handOffset = new Vector2[2];
@@ -240,6 +243,21 @@ namespace KeyboardSorcery
 
                 PlayerControl.local.Use(side, trigger);
                 PlayerControl.local.Grip(side, grip);
+
+                if (KeyboardSorceryOptions.ProjectileReleaseAssist
+                    && trigger <= 0f
+                    && hand.castPressed)
+                {
+                    SpellCastData spell = Player.currentCreature?.mana?.GetCaster(side)?.spellInstance;
+
+                    if ((spell is SpellCastProjectile || spell is SpellCastGravity)
+                        && velocity[i].magnitude <= ProjectileThrowThreshold)
+                    {
+                        velocity[i] = Player.local.transform.InverseTransformDirection(
+                            Player.local.head.transform.forward) * ProjectileReleaseSpeed;
+                    }
+                }
+
                 PlayerControl.local.Cast(side, trigger);
                 PlayerControl.local.TelekinesisPull(side, trigger);
 
