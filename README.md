@@ -2,11 +2,10 @@
   <img src="docs/images/banner.png" alt="KeyboardSorcery banner with a keyboard, mouse, and a red arcane sigil" width="900">
 </p>
 
-# KeyboardSorcery
-
-KeyboardSorcery is a ThunderScript mod for Blade & Sorcery that maps the game's
-virtual head and hands to a keyboard and mouse. It is intended to help mod
-developers test their work without putting on a VR headset.
+<p align="center">
+  <strong>KeyboardSorcery is a ThunderScript mod for Blade &amp; Sorcery that maps the game's virtual head and hands to a keyboard and mouse.</strong><br>
+  It is intended to help mod developers test their work without putting on a VR headset.
+</p>
 
 ## Compatibility
 
