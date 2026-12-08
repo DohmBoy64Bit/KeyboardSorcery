@@ -3,6 +3,8 @@
   "MoveBackward": "S",
   "MoveLeft": "A",
   "MoveRight": "D",
+  "TurnLeft": "Q",
+  "TurnRight": "E",
   "Jump": "F",
   "Crouch": "LeftCtrl",
   "Sprint": "LeftShift",

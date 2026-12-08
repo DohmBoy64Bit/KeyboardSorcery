@@ -15,6 +15,7 @@ namespace KeyboardSorcery
         private const float HandRotateSensitivity = 0.2f;
         private const float DepthSensitivity = 0.0015f;
         private const float MaxHandDistance = 0.95f;
+        private const float KeyTurnSpeed = 90f;
 
         private readonly Vector2[] handOffset = new Vector2[2];
         private readonly float[] handDepth = new float[2];
@@ -70,15 +71,27 @@ namespace KeyboardSorcery
             {
                 PlayerControl.local.ToggleMenu(!menuOpen, false);
                 ApplyCursor(!menuOpen);
+                Player.local.locomotion.Turn(0f, Locomotion.TurnMode.Smooth);
                 return;
             }
             if (menuOpen)
             {
+                Player.local.locomotion.Turn(0f, Locomotion.TurnMode.Smooth);
                 return;
             }
 
             bool controllingRight = Bindings.IsMousePressed(Bindings.RightHandButton);
             bool controllingLeft = Bindings.IsMousePressed(Bindings.LeftHandButton);
+
+            // Mouse turns the head only when neither hand button is held.
+            // Q/E turn independently, so you can still turn while positioning a hand.
+            float keyTurn = (Bindings.IsPressed(Bindings.TurnRight) ? 1f : 0f)
+                          - (Bindings.IsPressed(Bindings.TurnLeft) ? 1f : 0f);
+            float mouseTurn = (controllingRight || controllingLeft)
+                ? 0f
+                : mouseDelta.x * HeadLookSensitivity;
+            float turnInput = mouseTurn + keyTurn * KeyTurnSpeed * Time.unscaledDeltaTime;
+            Player.local.locomotion.Turn(turnInput, Locomotion.TurnMode.Smooth);
 
             if (controllingRight || controllingLeft)
             {
@@ -103,7 +116,6 @@ namespace KeyboardSorcery
                 float pitch = NormalizeAngle(head.eulerAngles.x);
                 pitch = Mathf.Clamp(pitch - mouseDelta.y * HeadLookSensitivity, -80f, 80f);
                 head.eulerAngles = new Vector3(pitch, head.eulerAngles.y, 0f);
-                Player.local.locomotion.Turn(mouseDelta.x * HeadLookSensitivity, Locomotion.TurnMode.Smooth);
             }
 
             Vector2 move = new Vector2(

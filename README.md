@@ -83,6 +83,8 @@ or `None` (`LMB` / `RMB` / `MMB` also work).
   "MoveBackward": "S",
   "MoveLeft": "A",
   "MoveRight": "D",
+  "TurnLeft": "Q",
+  "TurnRight": "E",
   "Jump": "F",
   "Crouch": "LeftCtrl",
   "Sprint": "LeftShift",
@@ -104,9 +106,10 @@ or `None` (`LMB` / `RMB` / `MMB` also work).
 ```
 
 `LeftPrimary`/`RightPrimary` are the VR X/A buttons; `LeftSecondary`/`RightSecondary`
-are Y/B. The cursor is locked and hidden during play; `ToggleCursor` (default `H`)
-releases it. The cursor is always shown while the player menu or pause screen is
-open.
+are Y/B. Mouse X turns the head only when no hand button is held; use `Q`/`E` to
+turn while positioning a hand. The cursor is locked and hidden during play;
+`ToggleCursor` (default `H`) releases it. The cursor is always shown while the
+player menu or pause screen is open.
 
 **Do not bind Jump to `Space`.** The game's `Spectator.ManagedUpdate` reads Space
 directly and toggles pause, even outside spectator mode, which makes the camera
@@ -118,6 +121,7 @@ if you set it back to Space.
 | Input | Action |
 | --- | --- |
 | `W A S D` | Move |
+| `Q` / `E` | Turn left / right (works while holding a hand button) |
 | Mouse (no buttons) | Head look |
 | Hold `RMB` + mouse | Move right hand |
 | Hold `LMB` + mouse | Move left hand |

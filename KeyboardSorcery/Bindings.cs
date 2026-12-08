@@ -22,6 +22,8 @@ namespace KeyboardSorcery
         public string MoveBackward = "S";
         public string MoveLeft = "A";
         public string MoveRight = "D";
+        public string TurnLeft = "Q";
+        public string TurnRight = "E";
 
         public string Jump = "F";
         public string Crouch = "LeftCtrl";
@@ -64,6 +66,8 @@ namespace KeyboardSorcery
         public static Key MoveBackward { get; private set; }
         public static Key MoveLeft { get; private set; }
         public static Key MoveRight { get; private set; }
+        public static Key TurnLeft { get; private set; }
+        public static Key TurnRight { get; private set; }
 
         public static Key Jump { get; private set; }
         public static Key Crouch { get; private set; }
@@ -140,6 +144,8 @@ namespace KeyboardSorcery
             MoveBackward = ParseKey(Config.MoveBackward, Key.S);
             MoveLeft = ParseKey(Config.MoveLeft, Key.A);
             MoveRight = ParseKey(Config.MoveRight, Key.D);
+            TurnLeft = ParseKey(Config.TurnLeft, Key.Q);
+            TurnRight = ParseKey(Config.TurnRight, Key.E);
 
             Jump = ParseKey(Config.Jump, Key.F);
             Crouch = ParseKey(Config.Crouch, Key.LeftCtrl);
