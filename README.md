@@ -116,6 +116,12 @@ directly and toggles pause, even outside spectator mode, which makes the camera
 behave as if it went underground. The default Jump is `F`; the mod logs a warning
 if you set it back to Space.
 
+## ModOptions
+
+`Turn Speed` (30–360°/s, default 90) appears in the in-game mods menu under
+**KeyboardSorcery**. It controls Q/E keyboard turning and applies live. Key
+bindings themselves remain in `bindings.json`.
+
 ## Controls (defaults; all bindings are configurable)
 
 | Input | Action |

@@ -15,7 +15,6 @@ namespace KeyboardSorcery
         private const float HandRotateSensitivity = 0.2f;
         private const float DepthSensitivity = 0.0015f;
         private const float MaxHandDistance = 0.95f;
-        private const float KeyTurnSpeed = 90f;
 
         private readonly Vector2[] handOffset = new Vector2[2];
         private readonly float[] handDepth = new float[2];
@@ -90,7 +89,7 @@ namespace KeyboardSorcery
             float mouseTurn = (controllingRight || controllingLeft)
                 ? 0f
                 : mouseDelta.x * HeadLookSensitivity;
-            float turnInput = mouseTurn + keyTurn * KeyTurnSpeed * Time.unscaledDeltaTime;
+            float turnInput = mouseTurn + keyTurn * KeyboardSorceryOptions.TurnSpeed * Time.unscaledDeltaTime;
             Player.local.locomotion.Turn(turnInput, Locomotion.TurnMode.Smooth);
 
             if (controllingRight || controllingLeft)
