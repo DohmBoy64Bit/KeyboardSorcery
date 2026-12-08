@@ -198,15 +198,36 @@ namespace KeyboardSorcery
             if (frames - lastLogFrame >= 120)
             {
                 lastLogFrame = frames;
-                PlayerHand right = Player.local.GetHand(Side.Right);
-                string gripPos = right != null && right.grip != null
-                    ? right.grip.transform.position.ToString()
-                    : "null";
                 Debug.Log("[KeyboardSorcery] alive frame=" + frames
                     + " head=" + head.position
-                    + " rightGrip=" + gripPos
+                    + " L=" + GripPosition(Side.Left)
+                    + " R=" + GripPosition(Side.Right)
+                    + " Lbtn=" + ButtonState(Side.Left)
+                    + " Rbtn=" + ButtonState(Side.Right)
                     + " input=" + (PlayerControl.input != null ? PlayerControl.input.GetType().Name : "null"));
             }
+        }
+
+        private static string GripPosition(Side side)
+        {
+            PlayerHand hand = Player.local.GetHand(side);
+            return hand != null && hand.grip != null
+                ? hand.grip.transform.position.ToString()
+                : "null";
+        }
+
+        private static string ButtonState(Side side)
+        {
+            PlayerControl.Hand hand = PlayerControl.GetHand(side);
+            if (hand == null)
+            {
+                return "null";
+            }
+            return "u" + (hand.usePressed ? 1 : 0)
+                + "g" + (hand.gripPressed ? 1 : 0)
+                + "c" + (hand.castPressed ? 1 : 0)
+                + "a" + (hand.alternateUsePressed ? 1 : 0)
+                + "p" + (hand.pinchPressed ? 1 : 0);
         }
 
         private void ApplyCursor(bool menuOpen)

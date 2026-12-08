@@ -174,7 +174,8 @@ move the hand closer or make sure the object is the one being aimed at.
 
 ## Known limitations
 
-- Left-hand pose and button state are not logged yet; only the right grip is.
+- Log lines include both hand grip positions and use/grip/cast/alternate/pinch
+  button states, but not finger curl values.
 - UI/menu interaction in no-VR mode is untested.
 - Hand targets are teleported each frame, which can cause physics drift when the
   virtual grip intersects the world.
