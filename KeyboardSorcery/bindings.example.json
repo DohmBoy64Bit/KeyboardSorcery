@@ -8,7 +8,7 @@
   "Sprint": "LeftShift",
   "HandRotateModifier": "LeftShift",
   "Menu": "Tab",
-  "ReloadBindings": "F5",
+  "ReloadBindings": "F10",
   "LeftTrigger": "Digit1",
   "RightTrigger": "Digit2",
   "LeftGrip": "Digit3",

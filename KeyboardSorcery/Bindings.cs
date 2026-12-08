@@ -28,7 +28,7 @@ namespace KeyboardSorcery
         public string Sprint = "LeftShift";
         public string HandRotateModifier = "LeftShift";
         public string Menu = "Tab";
-        public string ReloadBindings = "F5";
+        public string ReloadBindings = "F10";
 
         public string LeftTrigger = "Digit1";
         public string RightTrigger = "Digit2";
@@ -144,7 +144,7 @@ namespace KeyboardSorcery
             Sprint = ParseKey(Config.Sprint, Key.LeftShift);
             HandRotateModifier = ParseKey(Config.HandRotateModifier, Key.LeftShift);
             Menu = ParseKey(Config.Menu, Key.Tab);
-            Reload = ParseKey(Config.ReloadBindings, Key.F5);
+            Reload = ParseKey(Config.ReloadBindings, Key.F10);
 
             LeftTrigger = ParseKey(Config.LeftTrigger, Key.Digit1);
             RightTrigger = ParseKey(Config.RightTrigger, Key.Digit2);

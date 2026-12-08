@@ -67,12 +67,12 @@ the mod folder if you want a portable, self-contained config. The mod folder can
 be read-only (for example under Program Files), which is why the default live
 config lives in user data.
 
-Edit the active file and press `F5` to reload (or relaunch). `F5` re-runs the
+Edit the active file and press `F10` to reload (or relaunch). `F10` re-runs the
 search order, so creating a mod-folder `bindings.json` takes effect immediately.
 Missing or unknown values fall back to that binding's default and log a warning.
 
 Keyboard values are Input System `Key` names: `W`, `A`, `S`, `D`, `Tab`,
-`LeftCtrl`, `LeftShift`, `Digit1`, `F5`, and so on. Short aliases are accepted:
+`LeftCtrl`, `LeftShift`, `Digit1`, `F10`, and so on. Short aliases are accepted:
 `1`–`9` → `Digit1`–`Digit9`, `Ctrl` → `LeftCtrl`, `Shift`, `Alt`, `Esc`,
 `Spacebar`. Hand-control buttons use `LeftMouse`, `RightMouse`, `MiddleMouse`
 or `None` (`LMB` / `RMB` / `MMB` also work).
@@ -88,7 +88,7 @@ or `None` (`LMB` / `RMB` / `MMB` also work).
   "Sprint": "LeftShift",
   "HandRotateModifier": "LeftShift",
   "Menu": "Tab",
-  "ReloadBindings": "F5",
+  "ReloadBindings": "F10",
   "LeftTrigger": "Digit1",
   "RightTrigger": "Digit2",
   "LeftGrip": "Digit3",
@@ -122,6 +122,7 @@ are Y/B.
 | `X` | Left Y: `UsePower` |
 | `V` | Right B: `UsePower` |
 | `Tab` | Menu button: toggle player menu (mouse becomes cursor) |
+| `F10` | Reload `bindings.json` |
 | `Space` | Jump |
 | `Left Ctrl` | Crouch toggle |
 
