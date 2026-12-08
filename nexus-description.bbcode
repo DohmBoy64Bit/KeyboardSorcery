@@ -1,0 +1,253 @@
+[center][b]Keyboard and mouse control for Blade & Sorcery[/b][/center]
+[center][i]A ThunderScript mod for testing mods without a VR headset.[/i][/center]
+
+[b]OVERVIEW[/b]
+Keyboard Sorcery is a ThunderScript mod for Blade & Sorcery that maps the game's virtual head and hands to a keyboard and mouse. It is intended for mod developers who want to test their work without putting on a VR headset.
+
+The mod uses the game's own non-VR input and hand-pose path. It does not require a VR runtime or a simulated tracking driver.
+
+[b]COMPATIBILITY[/b]
+[list]
+[*][b]Game:[/b] Blade & Sorcery 1.4.1.42042 (Steam app 629730)
+[*][b]Platform:[/b] Windows Steam build
+[*][b]Runtime:[/b] Mono, using the game's ThunderRoad.dll
+[*][b]Launch:[/b] Start the game with -vrmode none to use the no-XR fallback
+[/list]
+Other game versions, platforms, and VR configurations are untested.
+
+[b]REQUIREMENTS[/b]
+[list]
+[*]Blade & Sorcery 1.4.1.42042 installed
+[*]Windows, matching the tested build
+[*].NET SDK with .NET Framework 4.7.2 reference assemblies, if building from source
+[*]Write access to the game's StreamingAssets/Mods folder
+[/list]
+
+[b]INSTALLATION[/b]
+[b]Build from source[/b]
+From the repository root:
+[code]dotnet build .\KeyboardSorcery\KeyboardSorcery.csproj -c Release[/code]
+The project references DLLs from the game's Managed folder. If the game is installed outside the default Steam path, set GameManaged to the game's Managed folder when building.
+
+[b]Install[/b]
+Close the game. Copy the mod files into the game's StreamingAssets/Mods/KeyboardSorcery/ folder:
+[code]StreamingAssets/Mods/KeyboardSorcery/
+  KeyboardSorcery.dll
+  manifest.json
+  bindings.example.json[/code]
+bindings.example.json is optional at runtime, but it documents the default bindings. Copy it to bindings.json in the same folder if you want the mod-folder config to take precedence.
+
+Start the game with -vrmode none.
+
+To confirm the mod loaded, open the game's Player.log in its persistent data folder and look for:
+[code]No XR loader could be initialized!
+[ModManager][ThunderScript][KeyboardSorcery] Loaded ThunderScript: KeyboardSorcery.KeyboardSorceryMod[/code]
+If the second line is missing, check the folder layout and manifest.json.
+
+[b]CONTROLS[/b]
+Defaults are shown. All bindings can be changed in bindings.json.
+
+[b]Movement and view[/b]
+[list]
+[*][b]W A S D[/b] - Move
+[*][b]Q / E[/b] - Turn left / right
+[*][b]Mouse[/b] - Head look when no hand button is held
+[*][b]Shift[/b] - Sprint
+[*][b]Mouse wheel while holding a hand button[/b] - Hand depth
+[/list]
+
+[b]Hands and actions[/b]
+[list]
+[*][b]Hold LMB / RMB + mouse[/b] - Move left / right hand
+[*][b]Shift + held mouse button + mouse[/b] - Rotate that hand
+[*][b]1 / 2[/b] - Left / right trigger: use, cast, telekinesis pull, pinch
+[*][b]3 / 4[/b] - Left / right grip: grab, telekinesis catch, release
+[*][b]Hold Z / C[/b] - Left X / right A: spell wheel, alternate use, telekinesis repel
+[*][b]X / V[/b] - Left Y / right B: UsePower
+[*][b]G[/b] - Kick
+[/list]
+
+[b]Interface[/b]
+[list]
+[*][b]Tab[/b] - Player menu; the cursor appears
+[*][b]H[/b] - Toggle cursor lock and visibility
+[*][b]F10[/b] - Reload bindings.json
+[*][b]F[/b] - Jump
+[*][b]Left Ctrl[/b] - Crouch toggle
+[*][b]Hold Left Alt[/b] - Chain modifier
+[/list]
+Shift is both sprint and the hand-rotation modifier by default. It sprints while held, and it rotates a hand while a hand button is also held.
+
+[b]Chain modifier[/b]
+Hold Left Alt while pressing a face button:
+[list]
+[*][b]Z or C primary:[/b] on the locomotion-controller side, take a screenshot; on the other side, toggle external-view lock. With the default left locomotion side, Z takes a screenshot and C toggles external-view lock.
+[*][b]X or V secondary:[/b] toggle external view instead of using the hand power.
+[/list]
+Spell selection and UsePower are suppressed while the chain modifier is held. The primary split follows the game's locomotion-controller side.
+
+[b]EXAMPLES[/b]
+[b]Cast a spell[/b]
+[list=1]
+[*]Hold Z (left) or C (right) to open that hand's spell wheel.
+[*]Keep it held and move the matching hand with LMB or RMB plus the mouse.
+[*]Release Z/C to load the highlighted spell.
+[*]Aim the hand: hold its mouse button and move the mouse. Shift + mouse rotates the hand, the wheel changes depth, and Q/E turn.
+[*]Hold 1 (left) or 2 (right) to charge. Release to cast. Channeled spells such as lightning remain active while the trigger is held.
+[/list]
+
+[b]Pull and push with telekinesis[/b]
+[list=1]
+[*]Aim the hand at the object with the matching mouse button.
+[*]Press 3 (left) or 4 (right) to catch it with telekinesis.
+[*]While it is caught, hold 1/2 to pull it toward the hand.
+[*]While it is caught, hold Z/C to push or repel it. This does not open the spell wheel while a telekinesis object is caught.
+[*]Move the hand to move the object; Q/E turn.
+[*]Release 3/4 to release or throw it.
+[/list]
+If the grip grabs the object physically instead of catching it with telekinesis, move the hand closer or check that the intended object is being aimed at.
+
+[b]Bring a weapon into your hand[/b]
+The trigger pulls a telekinetically caught weapon, but it does not grab by itself.
+[list=1]
+[*]Aim the hand at the weapon: hold RMB for the right hand or LMB for the left. Move the mouse, and use Q/E to turn.
+[*]Hold 4 (right) or 3 (left) to catch the weapon with telekinesis. Keep holding it.
+[*]While still holding grip, hold 2 (right) or 1 (left) to pull it toward the hand.
+[*]When it touches the hand, the game can transfer it to a normal grip. Keep the grip key held.
+[*]Release 4/3 to drop or throw it.
+[/list]
+If it does not transfer, keep pulling until the weapon touches the hand. If that still fails, release the grip key, move the hand onto the weapon, and press it again to grab physically.
+
+A weapon already within reach can be grabbed directly with 4/3. If a spell is equipped, the trigger may cast it instead of pulling; use the other hand or an empty hand.
+
+[b]Pinch interaction[/b]
+Some interactables and hand states accept a pinch input separately from the normal grip. The trigger sets the same pinchPressed state that the VR input uses.
+[list=1]
+[*]Aim the matching hand at the object or surface.
+[*]Hold 1 (left) or 2 (right) trigger to pinch.
+[*]Release the trigger to clear the pinch.
+[/list]
+Use 3/4 for normal grabbing. Pinch is for objects or states that specifically accept a pinch, such as configured latches and some climb handling.
+
+[b]Kick[/b]
+[list=1]
+[*]Move within kicking range of the target.
+[*]Hold G to kick.
+[*]Release G to stop the kick.
+[/list]
+Kick uses the game's foot kick path, the same action as a VR stick click.
+
+[b]Chain modifier actions[/b]
+Hold Left Alt while pressing a face button. With the default left locomotion side:
+[list]
+[*][b]Screenshot:[/b] hold Left Alt, press Z.
+[*][b]External-view lock:[/b] hold Left Alt, press C.
+[*][b]Toggle external view:[/b] hold Left Alt, press X or V.
+[/list]
+External-view actions require external view to be enabled in the game options. Spell selection, casting, and UsePower are suppressed while Left Alt is held.
+
+[b]CONFIGURATION[/b]
+[b]Bindings[/b]
+The mod reads bindings.json from the first location that exists:
+[list=1]
+[*]The mod folder's bindings.json, next to the mod DLL, is an optional override. The mod reads it and never writes to it.
+[*]If no mod-folder config exists, the game's persistent data folder is used, with the default live config at KeyboardSorcery/bindings.json. The mod creates it with defaults if missing.
+[/list]
+The mod package includes bindings.example.json. Copy it to bindings.json in the mod folder for a self-contained config.
+
+Edit the active file and press F10 in game to reload it. F10 re-runs the search order, so adding a mod-folder config takes effect immediately.
+
+The default file:
+[code]{
+  "MoveForward": "W",
+  "MoveBackward": "S",
+  "MoveLeft": "A",
+  "MoveRight": "D",
+  "TurnLeft": "Q",
+  "TurnRight": "E",
+  "Jump": "F",
+  "Kick": "G",
+  "Crouch": "LeftCtrl",
+  "Sprint": "LeftShift",
+  "HandRotateModifier": "LeftShift",
+  "Menu": "Tab",
+  "ReloadBindings": "F10",
+  "ToggleCursor": "H",
+  "ChainModifier": "LeftAlt",
+  "LeftTrigger": "Digit1",
+  "RightTrigger": "Digit2",
+  "LeftGrip": "Digit3",
+  "RightGrip": "Digit4",
+  "LeftPrimary": "Z",
+  "RightPrimary": "C",
+  "LeftSecondary": "X",
+  "RightSecondary": "V",
+  "LeftHandButton": "LeftMouse",
+  "RightHandButton": "RightMouse"
+}[/code]
+
+Keyboard values are Input System Key names such as W, Tab, LeftCtrl, LeftShift, and Digit1. Short aliases are accepted: 0-9 map to Digit0-Digit9; Ctrl, Shift, Alt, Esc, and Spacebar are also recognized. Hand buttons use LeftMouse, RightMouse, MiddleMouse, or None; LMB, RMB, and MMB also work.
+
+Unknown values log a warning and fall back to that binding's default.
+
+[b]ModOptions[/b]
+Both options are in the in-game mods menu under Keyboard Sorcery.
+[list]
+[*][b]Turn Speed[/b] (default 90 deg/s) - Q/E turn speed; range 30-360 deg/s.
+[*][b]Debug Logging[/b] (default Off) - Writes KeyboardSorcery-prefixed info lines to Player.log; warnings and errors always log.
+[/list]
+
+[b]TROUBLESHOOTING[/b]
+[list]
+[*][b]No movement or look:[/b] confirm the game was started with -vrmode none and that Player.log contains the two lines from Installation.
+[*][b]Jump pauses the game:[/b] if you rebound Jump to Space, the game also pauses. Use F or another key. The mod logs a warning when Jump is set to Space.
+[*][b]Cursor is stuck or invisible:[/b] press H. The cursor is shown while the player menu or pause screen is open.
+[*][b]Bindings are ignored:[/b] the mod-folder bindings.json takes precedence over the persistent-data file. Check which file exists, then press F10.
+[*][b]Unknown key warnings:[/b] check Player.log; the affected binding falls back to its default.
+[/list]
+
+[b]UNINSTALL[/b]
+Delete the KeyboardSorcery folder from the game's StreamingAssets/Mods folder.
+Optionally delete KeyboardSorcery/bindings.json from the game's persistent data folder.
+
+[b]DEVELOPMENT NOTES[/b]
+The mod replaces PlayerControl.input with KSInput, an InputGamepad subclass. KSInput.Update writes Player.local.GetHand(side).grip.transform and rotates Player.local.head.transform, then calls the game's Use, Grip, Cast, TelekinesisPull, SpellSelection, and related input methods. It uses the game's no-XR fallback; no VR runtime or injected tracking driver is required.
+
+The game's own non-VR gamepad mode uses the same grip and head transform path.
+
+[b]Source layout[/b]
+[list]
+[*]KeyboardSorcery/KeyboardSorceryMod.cs - ThunderScript entry point
+[*]KeyboardSorcery/KSInput.cs - Per-frame input and hand/head pose
+[*]KeyboardSorcery/Bindings.cs - JSON binding loader
+[*]KeyboardSorcery/ModOptions.cs - In-game ModOptions
+[*]KeyboardSorcery/KSLog.cs - Toggleable logging
+[*]KeyboardSorcery/bindings.example.json - Default binding template
+[*]KeyboardSorcery/manifest.json - Mod manifest
+[/list]
+
+[b]Build notes[/b]
+[list]
+[*]The project targets .NET Framework 4.7.2 and references the game's Managed assemblies.
+[*]manifest.json GameVersion must equal the game's minModVersion (1.0.0.0 in the tested build), not the game build number.
+[*]No automated tests are included.
+[/list]
+
+[b]KNOWN LIMITATIONS[/b]
+[list]
+[*]Only Blade & Sorcery 1.4.1.42042 has been tested. Other versions may change the input or hand-pose APIs.
+[*]Menus and UI interaction are minimally handled and not fully tested.
+[*]Hand targets are set directly each frame. The physical hand can drift or clip when the virtual grip intersects level geometry.
+[*]Debug logging is off by default. Enable it in ModOptions to write hand-pose and button-state lines.
+[*]This is not a complete non-VR conversion of the game.
+[/list]
+
+[b]SUPPORT[/b]
+Use the Nexus Mods comments or bug report tab for support and bug reports.
+
+[b]LICENSE[/b]
+No license file is included with this release. Do not assume permission to use, modify, or redistribute the code.
+
+Blade & Sorcery and ThunderRoad are the property of WarpFrog. This is an unofficial mod and is not affiliated with or endorsed by WarpFrog.
+
+No third-party code is included.
