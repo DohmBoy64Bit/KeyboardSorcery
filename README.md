@@ -65,6 +65,7 @@ The manifest `GameVersion` must equal the game's `minModVersion` (currently
 | `C` | Right A: spell selection + alternate use + telekinesis repel (hold) |
 | `X` | Left Y: `UsePower` |
 | `V` | Right B: `UsePower` |
+| `Tab` | Menu button: toggle player menu (mouse becomes cursor) |
 | `Space` | Jump |
 | `Left Ctrl` | Crouch toggle |
 

@@ -48,6 +48,24 @@ namespace KeyboardSorcery
             UnityEngine.InputSystem.Keyboard kb = UnityEngine.InputSystem.Keyboard.current;
             Vector2 mouseDelta = mouse.delta.ReadValue();
 
+            // VR menu button -> Tab. While the player menu is open, let the mouse
+            // act as a cursor and suspend look/hand control.
+            bool menuOpen = UIPlayerMenu.instance != null && UIPlayerMenu.instance.IsShownToPlayer;
+            if (kb.tabKey.wasPressedThisFrame && UIPlayerMenu.instance != null)
+            {
+                PlayerControl.local.ToggleMenu(!menuOpen, false);
+                if (!menuOpen)
+                {
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
+                return;
+            }
+            if (menuOpen)
+            {
+                return;
+            }
+
             bool controllingRight = mouse.rightButton.isPressed;
             bool controllingLeft = mouse.leftButton.isPressed;
 
