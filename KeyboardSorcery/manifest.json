@@ -1,6 +1,6 @@
 {
   "Name": "Keyboard Sorcery",
-  "Description": "Proof-of-concept keyboard/mouse VR input emulation for Blade & Sorcery.",
+  "Description": "Keyboard and mouse control for Blade & Sorcery, for testing mods without a VR headset.",
   "Author": "Keyboard Sorcery",
   "ModVersion": "0.1.0",
   "GameVersion": "1.0.0.0",
